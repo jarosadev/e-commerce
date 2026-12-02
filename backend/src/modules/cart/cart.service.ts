@@ -83,7 +83,7 @@ export class CartService {
     const customerId = user?.actorType === 'CUSTOMER' ? user.sub : undefined;
     const resolvedGuestToken = customerId ? undefined : (guestToken ?? randomUUID());
 
-    const cartId = await this.prisma.forTenant(tenant.id).$transaction(async (tx) => {
+    const cartId = await this.prisma.$transaction(async (tx) => {
       const variant = await tx.productVariant.findFirst({
         where: { id: dto.variantId, tenantId: tenant.id, isActive: true },
         include: { product: true },
