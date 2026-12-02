@@ -9,6 +9,11 @@ export const NOTIFICATION_JOBS = {
   SUBSCRIPTION_EXPIRING_SOON: 'send-subscription-expiring-soon',
   SUBSCRIPTION_GRACE_PERIOD: 'send-subscription-grace-period',
   SUBSCRIPTION_SUSPENDED: 'send-subscription-suspended',
+  ORDER_CREATED_CUSTOMER: 'send-order-created-customer',
+  ORDER_CREATED_SELLER: 'send-order-created-seller',
+  ORDER_PAYMENT_VERIFIED: 'send-order-payment-verified',
+  ORDER_PAYMENT_REJECTED: 'send-order-payment-rejected',
+  ORDER_STATUS_UPDATED: 'send-order-status-updated',
 } as const;
 
 export type NotificationJobName = (typeof NOTIFICATION_JOBS)[keyof typeof NOTIFICATION_JOBS];

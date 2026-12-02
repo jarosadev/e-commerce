@@ -7,6 +7,11 @@ import type SMTPTransport from 'nodemailer/lib/smtp-transport';
 import { EnvConfig } from '../../config/env.validation';
 import { NOTIFICATIONS_QUEUE, NOTIFICATION_JOBS } from './notifications.constants';
 import {
+  OrderCreatedCustomerJobData,
+  OrderCreatedSellerJobData,
+  OrderPaymentRejectedJobData,
+  OrderPaymentVerifiedJobData,
+  OrderStatusUpdatedJobData,
   OtpVerificationJobData,
   PasswordResetOtpJobData,
   SubscriptionExpiringSoonJobData,
@@ -146,6 +151,16 @@ export class NotificationsProcessor extends WorkerHost implements OnModuleDestro
         return this.renderSubscriptionGracePeriod(data as SubscriptionGracePeriodJobData);
       case NOTIFICATION_JOBS.SUBSCRIPTION_SUSPENDED:
         return this.renderSubscriptionSuspended(data as SubscriptionSuspendedJobData);
+      case NOTIFICATION_JOBS.ORDER_CREATED_CUSTOMER:
+        return this.renderOrderCreatedCustomer(data as OrderCreatedCustomerJobData);
+      case NOTIFICATION_JOBS.ORDER_CREATED_SELLER:
+        return this.renderOrderCreatedSeller(data as OrderCreatedSellerJobData);
+      case NOTIFICATION_JOBS.ORDER_PAYMENT_VERIFIED:
+        return this.renderOrderPaymentVerified(data as OrderPaymentVerifiedJobData);
+      case NOTIFICATION_JOBS.ORDER_PAYMENT_REJECTED:
+        return this.renderOrderPaymentRejected(data as OrderPaymentRejectedJobData);
+      case NOTIFICATION_JOBS.ORDER_STATUS_UPDATED:
+        return this.renderOrderStatusUpdated(data as OrderStatusUpdatedJobData);
       default:
         throw new Error(`Tipo de notificación desconocido: ${jobName}`);
     }
@@ -466,6 +481,192 @@ export class NotificationsProcessor extends WorkerHost implements OnModuleDestro
       subject,
       text,
       html: wrapEmailHtml(this.platformName, 'Suscripción suspendida', bodyHtml),
+    };
+  }
+
+  private renderOrderCreatedCustomer(payload: OrderCreatedCustomerJobData): RenderedEmail {
+    const subject = `Pedido ${payload.orderNumber} recibido en ${payload.storeName}`;
+    const safeUrl = sanitizeHttpUrl(payload.orderUrl);
+    const text = [
+      `Hola ${payload.customerName},`,
+      '',
+      `Recibimos tu pedido ${payload.orderNumber} en ${payload.storeName}.`,
+      `Artículos: ${payload.itemsCount} · Total: ${payload.grandTotal} ${payload.currency}`,
+      payload.paymentMethodTitle ? `Método de pago: ${payload.paymentMethodTitle}` : '',
+      safeUrl ? `Seguimiento del pedido: ${safeUrl}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const ctaHtml = safeUrl
+      ? `<p style="margin: 20px 0 0;"><a href="${escapeHtml(safeUrl)}" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px;">Ver mi pedido</a></p>`
+      : '';
+
+    const bodyHtml = `
+      <p style="margin:0 0 12px;font-size:15px;">Hola <strong>${escapeHtml(payload.customerName)}</strong>,</p>
+      <p style="margin:0 0 16px;font-size:15px;">Tu pedido <strong>${escapeHtml(payload.orderNumber)}</strong> fue registrado correctamente en <strong>${escapeHtml(payload.storeName)}</strong>.</p>
+      <ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.7;color:#334155;">
+        <li><strong>Artículos:</strong> ${escapeHtml(payload.itemsCount)}</li>
+        <li><strong>Total:</strong> ${escapeHtml(payload.grandTotal)} ${escapeHtml(payload.currency)}</li>
+        <li><strong>Canal:</strong> ${escapeHtml(payload.checkoutChannel)}</li>
+        ${payload.paymentMethodTitle ? `<li><strong>Método de pago:</strong> ${escapeHtml(payload.paymentMethodTitle)}</li>` : ''}
+      </ul>
+      ${ctaHtml}
+    `;
+
+    return {
+      to: payload.to,
+      subject,
+      text,
+      html: wrapEmailHtml(payload.storeName, `Pedido ${payload.orderNumber} recibido`, bodyHtml),
+    };
+  }
+
+  private renderOrderCreatedSeller(payload: OrderCreatedSellerJobData): RenderedEmail {
+    const subject = `Nueva venta ${payload.orderNumber} (${payload.grandTotal} ${payload.currency}) — ${payload.storeName}`;
+    const safeUrl = sanitizeHttpUrl(payload.dashboardUrl);
+    const receiptNote = payload.hasReceipt
+      ? 'El comprador ya adjuntó un comprobante listo para validar.'
+      : 'A la espera del comprobante de pago o coordinación por WhatsApp.';
+
+    const text = [
+      `Nueva orden registrada en ${payload.storeName}: ${payload.orderNumber}`,
+      `Comprador: ${payload.customerName}`,
+      `Total: ${payload.grandTotal} ${payload.currency} (${payload.checkoutChannel})`,
+      receiptNote,
+      safeUrl ? `Gestionar pedido: ${safeUrl}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const ctaHtml = safeUrl
+      ? `<p style="margin:20px 0 0;"><a href="${escapeHtml(safeUrl)}" style="display:inline-block;background:#0f172a;color:#fff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px;">Abrir Bandeja de Pedidos</a></p>`
+      : '';
+
+    const bodyHtml = `
+      <p style="margin:0 0 12px;font-size:15px;">Recibiste un nuevo pedido en <strong>${escapeHtml(payload.storeName)}</strong>.</p>
+      <ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.7;color:#334155;">
+        <li><strong>Orden:</strong> ${escapeHtml(payload.orderNumber)}</li>
+        <li><strong>Cliente:</strong> ${escapeHtml(payload.customerName)}</li>
+        <li><strong>Total:</strong> ${escapeHtml(payload.grandTotal)} ${escapeHtml(payload.currency)}</li>
+        <li><strong>Canal:</strong> ${escapeHtml(payload.checkoutChannel)}</li>
+      </ul>
+      <p style="margin:0;font-size:14px;color:#334155;">${escapeHtml(receiptNote)}</p>
+      ${ctaHtml}
+    `;
+
+    return {
+      to: payload.to,
+      subject,
+      text,
+      html: wrapEmailHtml(payload.storeName, `Nueva orden ${payload.orderNumber}`, bodyHtml),
+    };
+  }
+
+  private renderOrderPaymentVerified(payload: OrderPaymentVerifiedJobData): RenderedEmail {
+    const subject = `Pago verificado para tu pedido ${payload.orderNumber} — ${payload.storeName}`;
+    const text = [
+      `Hola ${payload.customerName},`,
+      '',
+      `¡Confirmamos tu pago de ${payload.grandTotal} ${payload.currency} para el pedido ${payload.orderNumber}!`,
+      'Estamos preparando tu orden para despacho.',
+    ].join('\n');
+
+    const bodyHtml = `
+      <p style="margin:0 0 12px;font-size:15px;">Hola <strong>${escapeHtml(payload.customerName)}</strong>,</p>
+      <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:14px;margin:0 0 16px;color:#065f46;font-size:14px;">
+        Confirmamos el pago de <strong>${escapeHtml(payload.grandTotal)} ${escapeHtml(payload.currency)}</strong> para tu pedido <strong>${escapeHtml(payload.orderNumber)}</strong>.
+      </div>
+      <p style="margin:0;font-size:15px;">Te avisaremos apenas tu paquete salga a camino.</p>
+    `;
+
+    return {
+      to: payload.to,
+      subject,
+      text,
+      html: wrapEmailHtml(payload.storeName, 'Pago confirmado', bodyHtml),
+    };
+  }
+
+  private renderOrderPaymentRejected(payload: OrderPaymentRejectedJobData): RenderedEmail {
+    const subject = `Acción requerida: comprobante rechazado en pedido ${payload.orderNumber}`;
+    const safeUrl = sanitizeHttpUrl(payload.orderUrl);
+    const reason = payload.reason || 'El comprobante no pudo ser verificado.';
+    const text = [
+      `Hola ${payload.customerName},`,
+      '',
+      `El comprobante cargado para tu pedido ${payload.orderNumber} en ${payload.storeName} fue rechazado.`,
+      `Motivo: ${reason}`,
+      safeUrl ? `Sube un nuevo comprobante aquí: ${safeUrl}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const ctaHtml = safeUrl
+      ? `<p style="margin:20px 0 0;"><a href="${escapeHtml(safeUrl)}" style="display:inline-block;background:#dc2626;color:#fff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px;">Subir nuevo comprobante</a></p>`
+      : '';
+
+    const bodyHtml = `
+      <p style="margin:0 0 12px;font-size:15px;">Hola <strong>${escapeHtml(payload.customerName)}</strong>,</p>
+      <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:14px;margin:0 0 16px;color:#991b1b;font-size:14px;">
+        <strong>Motivo del rechazo:</strong> ${escapeHtml(reason)}
+      </div>
+      <p style="margin:0;font-size:14px;">Por favor carga un comprobante legible para tu pedido <strong>${escapeHtml(payload.orderNumber)}</strong> antes de que venza la reserva de stock.</p>
+      ${ctaHtml}
+    `;
+
+    return {
+      to: payload.to,
+      subject,
+      text,
+      html: wrapEmailHtml(payload.storeName, 'Comprobante requiere corrección', bodyHtml),
+    };
+  }
+
+  private renderOrderStatusUpdated(payload: OrderStatusUpdatedJobData): RenderedEmail {
+    const statusLabels: Record<string, string> = {
+      PREPARING: 'En preparación',
+      SHIPPED: 'Enviado',
+      DELIVERED: 'Entregado',
+      CANCELLED: 'Cancelado',
+    };
+    const label = statusLabels[payload.status] ?? payload.status;
+    const subject = `Tu pedido ${payload.orderNumber} ahora está: ${label} — ${payload.storeName}`;
+    const safeTrackingUrl = sanitizeHttpUrl(payload.trackingUrl);
+
+    const text = [
+      `Hola ${payload.customerName},`,
+      '',
+      `Tu pedido ${payload.orderNumber} en ${payload.storeName} cambió de estado a: ${label}.`,
+      payload.carrierName ? `Transporte: ${payload.carrierName}` : '',
+      payload.trackingCode ? `Código de seguimiento: ${payload.trackingCode}` : '',
+      safeTrackingUrl ? `Rastrear envío: ${safeTrackingUrl}` : '',
+      payload.note ? `Nota: ${payload.note}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const trackingHtml =
+      payload.carrierName || payload.trackingCode
+        ? `<div style="background:#f1f5f9;border-radius:8px;padding:14px;margin:14px 0;font-size:14px;color:#0f172a;">
+            ${payload.carrierName ? `<div><strong>Transporte:</strong> ${escapeHtml(payload.carrierName)}</div>` : ''}
+            ${payload.trackingCode ? `<div><strong>Guía / Tracking:</strong> ${escapeHtml(payload.trackingCode)}</div>` : ''}
+            ${safeTrackingUrl ? `<div style="margin-top:8px;"><a href="${escapeHtml(safeTrackingUrl)}" style="color:#2563eb;font-weight:600;">Rastrear paquete</a></div>` : ''}
+          </div>`
+        : '';
+
+    const bodyHtml = `
+      <p style="margin:0 0 12px;font-size:15px;">Hola <strong>${escapeHtml(payload.customerName)}</strong>,</p>
+      <p style="margin:0 0 12px;font-size:15px;">Tu pedido <strong>${escapeHtml(payload.orderNumber)}</strong> en <strong>${escapeHtml(payload.storeName)}</strong> pasó al estado <strong>${escapeHtml(label)}</strong>.</p>
+      ${trackingHtml}
+      ${payload.note ? `<p style="margin:12px 0 0;font-size:14px;color:#475569;"><strong>Nota:</strong> ${escapeHtml(payload.note)}</p>` : ''}
+    `;
+
+    return {
+      to: payload.to,
+      subject,
+      text,
+      html: wrapEmailHtml(payload.storeName, `Actualización de pedido: ${label}`, bodyHtml),
     };
   }
 

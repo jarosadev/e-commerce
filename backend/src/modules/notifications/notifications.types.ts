@@ -69,3 +69,58 @@ export interface SubscriptionSuspendedJobData {
   planName: string;
   billingUrl?: string;
 }
+
+export interface OrderCreatedCustomerJobData {
+  to: string;
+  customerName: string;
+  storeName: string;
+  orderNumber: string;
+  grandTotal: string | number;
+  currency: string;
+  checkoutChannel: string;
+  paymentMethodTitle?: string;
+  itemsCount: number;
+  orderUrl?: string;
+}
+
+export interface OrderCreatedSellerJobData {
+  to: string;
+  storeName: string;
+  orderNumber: string;
+  customerName: string;
+  grandTotal: string | number;
+  currency: string;
+  checkoutChannel: string;
+  hasReceipt: boolean;
+  dashboardUrl?: string;
+}
+
+export interface OrderPaymentVerifiedJobData {
+  to: string;
+  customerName: string;
+  storeName: string;
+  orderNumber: string;
+  grandTotal: string | number;
+  currency: string;
+}
+
+export interface OrderPaymentRejectedJobData {
+  to: string;
+  customerName: string;
+  storeName: string;
+  orderNumber: string;
+  reason?: string;
+  orderUrl?: string;
+}
+
+export interface OrderStatusUpdatedJobData {
+  to: string;
+  customerName: string;
+  storeName: string;
+  orderNumber: string;
+  status: string;
+  note?: string;
+  carrierName?: string;
+  trackingCode?: string;
+  trackingUrl?: string;
+}
