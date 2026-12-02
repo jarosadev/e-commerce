@@ -17,6 +17,7 @@ import { PrismaModule } from './database/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { OrdersModule } from './modules/orders/orders.module';
 import { PlansModule } from './modules/plans/plans.module';
 import { PlatformAdminModule } from './modules/platform-admin/platform-admin.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
@@ -100,6 +101,7 @@ type JwtExpiresIn = NonNullable<JwtModuleOptions['signOptions']>['expiresIn'];
     StoreOpsModule,
     StorefrontModule,
     CartModule,
+    OrdersModule,
     TenantsModule,
   ],
   providers: [
