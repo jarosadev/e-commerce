@@ -3,6 +3,11 @@ import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { NOTIFICATIONS_QUEUE, NOTIFICATION_JOBS } from './notifications.constants';
 import {
+  OrderCreatedCustomerJobData,
+  OrderCreatedSellerJobData,
+  OrderPaymentRejectedJobData,
+  OrderPaymentVerifiedJobData,
+  OrderStatusUpdatedJobData,
   OtpVerificationJobData,
   PasswordResetOtpJobData,
   SubscriptionExpiringSoonJobData,
@@ -96,6 +101,61 @@ export class NotificationsService implements OnModuleDestroy {
       payload,
     );
     this.logger.debug(`Encolado aviso de suspensión (${job.id ?? 'no-id'}) para ${payload.to}`);
+    return job.id;
+  }
+
+  async sendOrderCreatedCustomer(
+    payload: OrderCreatedCustomerJobData,
+  ): Promise<string | undefined> {
+    const job = await this.notificationsQueue.add(
+      NOTIFICATION_JOBS.ORDER_CREATED_CUSTOMER,
+      payload,
+    );
+    this.logger.debug(
+      `Encolado email orden ${payload.orderNumber} al comprador (${job.id ?? 'no-id'})`,
+    );
+    return job.id;
+  }
+
+  async sendOrderCreatedSeller(payload: OrderCreatedSellerJobData): Promise<string | undefined> {
+    const job = await this.notificationsQueue.add(NOTIFICATION_JOBS.ORDER_CREATED_SELLER, payload);
+    this.logger.debug(
+      `Encolado email orden ${payload.orderNumber} al vendedor (${job.id ?? 'no-id'})`,
+    );
+    return job.id;
+  }
+
+  async sendOrderPaymentVerified(
+    payload: OrderPaymentVerifiedJobData,
+  ): Promise<string | undefined> {
+    const job = await this.notificationsQueue.add(
+      NOTIFICATION_JOBS.ORDER_PAYMENT_VERIFIED,
+      payload,
+    );
+    this.logger.debug(
+      `Encolado email pago verificado ${payload.orderNumber} (${job.id ?? 'no-id'})`,
+    );
+    return job.id;
+  }
+
+  async sendOrderPaymentRejected(
+    payload: OrderPaymentRejectedJobData,
+  ): Promise<string | undefined> {
+    const job = await this.notificationsQueue.add(
+      NOTIFICATION_JOBS.ORDER_PAYMENT_REJECTED,
+      payload,
+    );
+    this.logger.debug(
+      `Encolado email pago rechazado ${payload.orderNumber} (${job.id ?? 'no-id'})`,
+    );
+    return job.id;
+  }
+
+  async sendOrderStatusUpdated(payload: OrderStatusUpdatedJobData): Promise<string | undefined> {
+    const job = await this.notificationsQueue.add(NOTIFICATION_JOBS.ORDER_STATUS_UPDATED, payload);
+    this.logger.debug(
+      `Encolado email estado ${payload.status} orden ${payload.orderNumber} (${job.id ?? 'no-id'})`,
+    );
     return job.id;
   }
 

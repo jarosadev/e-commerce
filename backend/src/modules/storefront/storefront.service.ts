@@ -1,7 +1,7 @@
-import { Prisma, DiscountType } from '@prisma/client';
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { DiscountType, Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
-import { ValidateCouponDto, StorefrontProductsQueryDto } from './dto/storefront.dto';
+import { StorefrontProductsQueryDto, ValidateCouponDto } from './dto/storefront.dto';
 
 @Injectable()
 export class StorefrontService {
@@ -19,22 +19,41 @@ export class StorefrontService {
 
     if (!tenant) throw new NotFoundException('Tienda no encontrada.');
 
-    const paymentMethods = await db.storePaymentMethod.findMany({
-      where: { tenantId, isActive: true },
-    });
-    const shippingZones = await db.shippingZone.findMany({ where: { tenantId, isActive: true } });
+    const [paymentMethods, shippingZones, categories] = await Promise.all([
+      db.storePaymentMethod.findMany({
+        where: { tenantId, isActive: true },
+        orderBy: { title: 'asc' },
+      }),
+      db.shippingZone.findMany({
+        where: { tenantId, isActive: true },
+        orderBy: [{ isLocalPickup: 'desc' }, { flatRate: 'asc' }],
+      }),
+      db.category.findMany({
+        where: { tenantId, isActive: true },
+        orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+        include: { _count: { select: { products: true } } },
+      }),
+    ]);
 
     return {
       ...tenant,
+      minWholesaleAmount:
+        tenant.minWholesaleAmount !== null ? Number(tenant.minWholesaleAmount) : null,
       paymentMethods,
-      shippingZones,
+      shippingZones: shippingZones.map((z) => ({
+        ...z,
+        flatRate: Number(z.flatRate),
+        freeShippingThreshold:
+          z.freeShippingThreshold !== null ? Number(z.freeShippingThreshold) : null,
+      })),
+      categories,
     };
   }
 
   async validateCoupon(tenantId: string, dto: ValidateCouponDto) {
     const db = this.prisma.forTenant(tenantId);
     const coupon = await db.coupon.findUnique({
-      where: { tenantId_code: { tenantId, code: dto.code } },
+      where: { tenantId_code: { tenantId, code: dto.code.trim().toUpperCase() } },
     });
 
     if (!coupon || !coupon.isActive) throw new NotFoundException('Cupón no encontrado o inválido.');
@@ -54,7 +73,7 @@ export class StorefrontService {
     if (coupon.discountType === DiscountType.PERCENTAGE) {
       discountAmount = (dto.subtotal ?? 0) * (Number(coupon.value) / 100);
     } else {
-      discountAmount = Number(coupon.value);
+      discountAmount = Math.min(dto.subtotal ?? Number(coupon.value), Number(coupon.value));
     }
 
     return {
@@ -63,24 +82,69 @@ export class StorefrontService {
       discountType: coupon.discountType,
       value: Number(coupon.value),
       discountAmount: Math.round(discountAmount * 100) / 100,
-      finalSubtotal: Math.round(((dto.subtotal ?? 0) - discountAmount) * 100) / 100,
+      finalSubtotal: Math.max(0, Math.round(((dto.subtotal ?? 0) - discountAmount) * 100) / 100),
       minPurchaseAmount: coupon.minPurchaseAmount ? Number(coupon.minPurchaseAmount) : null,
     };
   }
 
   async listProducts(tenantId: string, query: StorefrontProductsQueryDto) {
-    const { search, categoryId, page = 1, limit = 20 } = query;
+    const {
+      search,
+      categoryId,
+      categorySlug,
+      featured,
+      inStock,
+      wholesaleOnly,
+      minPrice,
+      maxPrice,
+      sort = 'featured',
+      page = 1,
+      limit = 20,
+    } = query;
     const db = this.prisma.forTenant(tenantId);
     const skip = (page - 1) * limit;
-    const where: Prisma.ProductWhereInput = { isActive: true };
-    if (search) where.name = { contains: search, mode: 'insensitive' };
-    if (categoryId) where.categoryId = categoryId;
 
-    const [items, total] = await Promise.all([
+    const where: Prisma.ProductWhereInput = { isActive: true };
+    if (search) {
+      where.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { shortDescription: { contains: search, mode: 'insensitive' } },
+        { brand: { contains: search, mode: 'insensitive' } },
+        { variants: { some: { sku: { contains: search, mode: 'insensitive' } } } },
+      ];
+    }
+    if (categoryId) where.categoryId = categoryId;
+    if (categorySlug) where.category = { slug: categorySlug };
+    if (featured !== undefined) where.isFeatured = featured;
+    if (wholesaleOnly !== undefined) where.isWholesaleOnly = wholesaleOnly;
+
+    const variantFilter: Prisma.ProductVariantWhereInput = { isActive: true };
+    if (minPrice !== undefined || maxPrice !== undefined) {
+      variantFilter.retailPrice = {
+        ...(minPrice !== undefined ? { gte: minPrice } : {}),
+        ...(maxPrice !== undefined ? { lte: maxPrice } : {}),
+      };
+    }
+    if (inStock) {
+      variantFilter.stockOnHand = { gt: 0 };
+    }
+    if (minPrice !== undefined || maxPrice !== undefined || inStock) {
+      where.variants = { some: variantFilter };
+    }
+
+    let orderBy: Prisma.ProductOrderByWithRelationInput[] = [
+      { isFeatured: 'desc' },
+      { createdAt: 'desc' },
+    ];
+    if (sort === 'newest') orderBy = [{ createdAt: 'desc' }];
+    else if (sort === 'name_asc') orderBy = [{ name: 'asc' }];
+
+    const [rawItems, total] = await Promise.all([
       db.product.findMany({
         where,
         skip,
         take: limit,
+        orderBy,
         include: {
           category: { select: { id: true, name: true, slug: true } },
           images: { orderBy: { sortOrder: 'asc' } },
@@ -90,6 +154,15 @@ export class StorefrontService {
       }),
       db.product.count({ where }),
     ]);
+
+    const items = rawItems.map((p) => this.serializePublicProduct(p));
+
+    if (sort === 'price_asc') {
+      items.sort((a, b) => a.lowestRetailPrice - b.lowestRetailPrice);
+    } else if (sort === 'price_desc') {
+      items.sort((a, b) => b.lowestRetailPrice - a.lowestRetailPrice);
+    }
+
     return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
@@ -105,6 +178,50 @@ export class StorefrontService {
       },
     });
     if (!product) throw new NotFoundException('Producto no encontrado.');
-    return product;
+    return this.serializePublicProduct(product);
+  }
+
+  private serializePublicProduct<
+    T extends {
+      variants: Array<{
+        retailPrice: Prisma.Decimal;
+        compareAtPrice: Prisma.Decimal | null;
+        stockOnHand: number;
+        stockReserved: number;
+      }>;
+      wholesaleTiers: Array<{
+        id: string;
+        minQuantity: number;
+        maxQuantity: number | null;
+        unitPrice: Prisma.Decimal;
+        label: string | null;
+      }>;
+    },
+  >(product: T) {
+    const variants = product.variants.map((v) => ({
+      ...v,
+      retailPrice: Number(v.retailPrice),
+      compareAtPrice: v.compareAtPrice !== null ? Number(v.compareAtPrice) : null,
+      availableStock: Math.max(0, v.stockOnHand - v.stockReserved),
+    }));
+    const lowestRetailPrice =
+      variants.length > 0 ? Math.min(...variants.map((v) => v.retailPrice)) : 0;
+    const wholesaleTiers = product.wholesaleTiers.map((t) => ({
+      id: t.id,
+      minQuantity: t.minQuantity,
+      maxQuantity: t.maxQuantity,
+      unitPrice: Number(t.unitPrice),
+      label: t.label,
+    }));
+    const lowestWholesalePrice =
+      wholesaleTiers.length > 0 ? Math.min(...wholesaleTiers.map((t) => t.unitPrice)) : null;
+
+    return {
+      ...product,
+      variants,
+      wholesaleTiers,
+      lowestRetailPrice,
+      lowestWholesalePrice,
+    };
   }
 }
