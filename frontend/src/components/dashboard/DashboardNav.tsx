@@ -10,6 +10,7 @@ import {
   Palette,
   Plus,
   RefreshCw,
+  ShoppingBag,
   Sliders,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -30,8 +31,9 @@ interface DashboardNavProps {
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Suscripción', icon: CreditCard },
-  { href: '/dashboard/theme', label: 'Diseño & Marca', icon: Palette },
+  { href: '/dashboard/orders', label: 'Pedidos', icon: ShoppingBag },
   { href: '/dashboard/catalog', label: 'Catálogo & B2B', icon: Package },
+  { href: '/dashboard/theme', label: 'Diseño & Marca', icon: Palette },
   { href: '/dashboard/settings', label: 'Pagos, Envíos & Clientes', icon: Sliders },
 ];
 

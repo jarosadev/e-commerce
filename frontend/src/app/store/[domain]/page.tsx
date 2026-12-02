@@ -1,42 +1,67 @@
 import { Suspense } from 'react';
 import { headers } from 'next/headers';
+import {
+  StorefrontExperience,
+  type StorefrontConfig,
+  type StorefrontProduct,
+} from '@/components/storefront/StorefrontExperience';
 
 async function StoreContent({ paramsPromise }: { paramsPromise: Promise<{ domain: string }> }) {
   const params = await paramsPromise;
   const domain = params.domain;
   const headersList = await headers();
-  // Pass the host header through
   const tenantHost = headersList.get('x-tenant-host') || `${domain}.localhost:3000`;
+  const reqHeaders = {
+    'x-tenant-host': tenantHost,
+    'x-tenant-slug': domain,
+    'Content-Type': 'application/json',
+  };
 
-  const res = await fetch(`http://localhost:4000/api/v1/storefront/products`, {
-    headers: {
-      'x-tenant-host': tenantHost,
-      'Content-Type': 'application/json',
-    },
-    cache: 'no-store', // Disable cache for SSR
-  });
+  const [configRes, productsRes] = await Promise.all([
+    fetch('http://localhost:4000/api/v1/storefront/config', {
+      headers: reqHeaders,
+      cache: 'no-store',
+    }),
+    fetch('http://localhost:4000/api/v1/storefront/products?limit=40', {
+      headers: reqHeaders,
+      cache: 'no-store',
+    }),
+  ]);
 
-  if (!res.ok) return <div className="p-8">Error loading products: {res.statusText}</div>;
-  const data = await res.json();
+  if (!configRes.ok || !productsRes.ok) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-8">
+        <div className="max-w-md bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-2">
+          <h1 className="text-xl font-bold text-slate-900">Tienda no disponible</h1>
+          <p className="text-sm text-slate-500">
+            No se pudo cargar el catálogo de <strong>{domain}</strong> (HTTP {configRes.status}).
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const config = (await configRes.json()) as StorefrontConfig;
+  const productsData = (await productsRes.json()) as { items?: StorefrontProduct[] };
 
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold mb-4">Store: {domain}</h1>
-      <div className="grid grid-cols-3 gap-4">
-        {data.items.map((product: any) => (
-          <div key={product.id} className="border p-4 rounded shadow">
-            <h2 className="font-semibold">{product.name}</h2>
-            <p className="text-sm text-gray-600">{product.slug}</p>
-          </div>
-        ))}
-      </div>
-    </div>
+    <StorefrontExperience
+      domain={domain}
+      config={config}
+      initialProducts={productsData.items ?? []}
+    />
   );
 }
 
 export default function StorefrontPage(props: { params: Promise<{ domain: string }> }) {
   return (
-    <Suspense fallback={<div className="p-8">Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm text-slate-500">
+          Cargando tienda...
+        </div>
+      }
+    >
       <StoreContent paramsPromise={props.params} />
     </Suspense>
   );

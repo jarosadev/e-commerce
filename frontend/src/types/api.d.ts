@@ -1050,6 +1050,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Obtiene el carrito activo con recálculo B2B en vivo, cupones y progreso de envío gratis */
+        get: operations["CartController_getCart"];
+        put?: never;
+        post?: never;
+        /** Vacía todos los artículos del carrito activo */
+        delete: operations["CartController_clearCart"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cart/items": {
         parameters: {
             query?: never;
@@ -1059,11 +1077,236 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Agrega una variante al carrito validando stock y recalculando B2B */
         post: operations["CartController_addItem"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/items/{variantId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Elimina una variante del carrito activo */
+        delete: operations["CartController_removeItem"];
+        options?: never;
+        head?: never;
+        /** Actualiza la cantidad de una variante en el carrito (0 la elimina) */
+        patch: operations["CartController_updateItemQuantity"];
+        trace?: never;
+    };
+    "/api/v1/cart/coupon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Valida y aplica un cupón de descuento al carrito activo */
+        post: operations["CartController_applyCoupon"];
+        /** Remueve el cupón aplicado del carrito activo */
+        delete: operations["CartController_removeCoupon"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crea una orden con reserva atómica de stock (Pago Manual con comprobante o Cierre Mayorista WhatsApp) */
+        post: operations["OrdersController_checkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adjunta comprobante S3 a una orden pendiente pasando el pedido a PAYMENT_UNDER_REVIEW */
+        post: operations["OrdersController_submitOrderReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/my": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista el historial de pedidos del comprador autenticado en esta tienda */
+        get: operations["OrdersController_listMyOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/my/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Obtiene el detalle y trazabilidad de un pedido del comprador */
+        get: operations["OrdersController_getMyOrderDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/my-addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista las direcciones de envío guardadas del comprador en la tienda */
+        get: operations["OrdersController_listMyAddresses"];
+        put?: never;
+        /** Guarda una dirección de envío para el comprador en la tienda */
+        post: operations["OrdersController_createMyAddress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/my-addresses/{addressId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Elimina una dirección guardada del comprador */
+        delete: operations["OrdersController_deleteMyAddress"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/manage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bandeja de pedidos de la tienda filtrable por estado, canal o búsqueda */
+        get: operations["OrdersController_listManageOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/manage/expire-reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ejecuta inmediatamente el barrido de expiración de reservas impagas y libera stock */
+        post: operations["OrdersController_expireReservations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/manage/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalle de pedido para el vendedor incluyendo URLs temporales privadas de comprobantes S3 */
+        get: operations["OrdersController_getManageOrderDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/manage/{orderId}/receipts/{receiptId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Aprueba (descuenta stock físico) o rechaza (con motivo) un comprobante de pago manual */
+        patch: operations["OrdersController_reviewOrderReceipt"];
+        trace?: never;
+    };
+    "/api/v1/orders/manage/{orderId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Avanza el estado del pedido validando la máquina de estados (con soporte de guía/tracking y reversión de stock) */
+        patch: operations["OrdersController_updateOrderStatus"];
         trace?: never;
     };
     "/api/v1/tenants/resolve": {
@@ -1853,7 +2096,114 @@ export interface components {
         };
         AddCartItemDto: {
             variantId: string;
+            /** @example 2 */
             quantity: number;
+        };
+        UpdateCartItemDto: {
+            /**
+             * @description 0 elimina el artículo del carrito
+             * @example 6
+             */
+            quantity: number;
+        };
+        ApplyCartCouponDto: {
+            /** @example BIENVENIDA10 */
+            code: string;
+        };
+        ShippingAddressInputDto: {
+            /** @example Sofía Ramírez */
+            recipientName: string;
+            /** @example +5491167778899 */
+            phone: string;
+            /** @example Argentina */
+            country: string;
+            /** @example Buenos Aires */
+            stateProvince: string;
+            /** @example CABA */
+            city: string;
+            /** @example Av. Santa Fe 1850, Piso 4 */
+            streetLine1: string;
+            streetLine2?: string;
+            postalCode?: string;
+            reference?: string;
+        };
+        CheckoutOrderDto: {
+            /**
+             * @example MANUAL_PAYMENT
+             * @enum {string}
+             */
+            checkoutChannel: "MANUAL_PAYMENT" | "WHATSAPP_B2B";
+            paymentMethodId?: string;
+            shippingZoneId?: string;
+            shippingAddress?: components["schemas"]["ShippingAddressInputDto"];
+            /** @example Entregar en horario de 9 a 17hs. */
+            customerNotes?: string;
+            /** @example tenants/uuid/receipt/file.jpg */
+            receiptFileKey?: string;
+            /** @example TRF-2026-44112 */
+            receiptReferenceNumber?: string;
+            /** @example invitado@cliente.com */
+            guestEmail?: string;
+            /** @example Juan Pérez */
+            guestFullName?: string;
+            /** @example +5491155551234 */
+            guestPhone?: string;
+        };
+        SubmitOrderReceiptDto: {
+            /** @example tenants/uuid/receipt/comprobante.pdf */
+            fileKey: string;
+            /** @example OP-998812 */
+            referenceNumber?: string;
+            /** @example 198 */
+            amountDeclared?: number;
+        };
+        CreateCustomerAddressDto: {
+            /** @example Sofía Ramírez */
+            recipientName: string;
+            /** @example +5491167778899 */
+            phone: string;
+            /** @example Argentina */
+            country: string;
+            /** @example Buenos Aires */
+            stateProvince: string;
+            /** @example CABA */
+            city: string;
+            /** @example Av. Santa Fe 1850, Piso 4 */
+            streetLine1: string;
+            streetLine2?: string;
+            postalCode?: string;
+            reference?: string;
+            /**
+             * @default Casa
+             * @example Depósito Mayorista
+             */
+            label: string;
+            /** @default false */
+            isDefault: boolean;
+        };
+        ReviewOrderReceiptDto: {
+            /**
+             * @example APPROVED
+             * @enum {string}
+             */
+            reviewStatus: "PENDING" | "APPROVED" | "REJECTED";
+            /** @example El comprobante no muestra el número de operación. */
+            rejectionReason?: string;
+        };
+        UpdateOrderStatusDto: {
+            /**
+             * @example SHIPPED
+             * @enum {string}
+             */
+            status: "PENDING_PAYMENT" | "PAYMENT_UNDER_REVIEW" | "PAYMENT_VERIFIED" | "PREPARING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+            /** @example Despachado en correo Andreani. */
+            note?: string;
+            /** @example Andreani */
+            carrierName?: string;
+            /** @example AND-88991234 */
+            trackingCode?: string;
+            /** @example https://seguimiento.andreani.com/AND-88991234 */
+            trackingUrl?: string;
         };
         StoreThemeDto: {
             id: string;
@@ -3844,6 +4194,46 @@ export interface operations {
             };
         };
     };
+    CartController_getCart: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CartController_clearCart: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CartController_addItem: {
         parameters: {
             query?: never;
@@ -3861,6 +4251,377 @@ export interface operations {
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CartController_removeItem: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                variantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CartController_updateItemQuantity: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                variantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCartItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CartController_applyCoupon: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyCartCouponDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CartController_removeCoupon: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrdersController_checkout: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutOrderDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrdersController_submitOrderReceipt: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitOrderReceiptDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrdersController_listMyOrders: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrdersController_getMyOrderDetail: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrdersController_listMyAddresses: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrdersController_createMyAddress: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCustomerAddressDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrdersController_deleteMyAddress: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                addressId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrdersController_listManageOrders: {
+        parameters: {
+            query?: {
+                status?: "PENDING_PAYMENT" | "PAYMENT_UNDER_REVIEW" | "PAYMENT_VERIFIED" | "PREPARING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+                checkoutChannel?: "MANUAL_PAYMENT" | "WHATSAPP_B2B";
+                search?: string;
+                page?: number;
+                limit?: number;
+            };
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrdersController_expireReservations: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrdersController_getManageOrderDetail: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrdersController_reviewOrderReceipt: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                orderId: string;
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewOrderReceiptDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrdersController_updateOrderStatus: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateOrderStatusDto"];
+            };
+        };
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
