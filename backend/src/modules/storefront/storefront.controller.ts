@@ -20,7 +20,10 @@ export class StorefrontController {
   }
 
   @Get('products')
-  listProducts(@CurrentTenant() tenant: ResolvedTenantContext, @Query() query: StorefrontProductsQueryDto) {
+  listProducts(
+    @CurrentTenant() tenant: ResolvedTenantContext,
+    @Query() query: StorefrontProductsQueryDto,
+  ) {
     return this.storefrontService.listProducts(tenant.id, query);
   }
 
