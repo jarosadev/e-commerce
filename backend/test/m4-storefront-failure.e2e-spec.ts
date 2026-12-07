@@ -2,13 +2,11 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
-import { PrismaService } from '../src/database/prisma.service';
 import { RedisService } from '../src/redis/redis.module';
 import cookieParser from 'cookie-parser';
 
 describe('M4 Storefront Failure Modes (E2E)', () => {
   let app: INestApplication;
-  let prisma: PrismaService;
   let redis: RedisService;
 
   beforeAll(async () => {
@@ -28,7 +26,6 @@ describe('M4 Storefront Failure Modes (E2E)', () => {
     );
     await app.init();
 
-    prisma = app.get(PrismaService);
     redis = app.get(RedisService);
   });
 
