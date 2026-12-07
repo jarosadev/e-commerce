@@ -1481,6 +1481,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/domains/tls/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hook de autorización On-Demand TLS (Caddy) para emitir certificados SSL solo a dominios verificados */
+        get: operations["DomainsController_checkCaddyTlsAsk"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/domains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista dominios propios de la tienda con instrucciones DNS CNAME/TXT */
+        get: operations["DomainsController_listDomains"];
+        put?: never;
+        /** Vincula un dominio propio (ej. www.mimarca.com) y genera token TXT de verificación */
+        post: operations["DomainsController_addDomain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/domains/{domainId}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ejecuta verificación DNS en vivo (TXT/CNAME/Cloudflare) y activa SSL del dominio */
+        post: operations["DomainsController_verifyDomain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/domains/{domainId}/admin-verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Verificación manual asistida por SuperAdmin (soporte DNS/SSL) */
+        patch: operations["DomainsController_adminForceVerifyDomain"];
+        trace?: never;
+    };
+    "/api/v1/domains/{domainId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Desvincula y elimina un dominio propio invalidando la caché Redis */
+        delete: operations["DomainsController_removeDomain"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/checkout": {
         parameters: {
             query?: never;
@@ -1770,6 +1856,42 @@ export interface paths {
         head?: never;
         /** Actualiza la configuración operativa y reglas B2B de la tienda (WhatsApp, moneda, mínimos mayoristas) */
         patch: operations["TenantsController_updateCurrentSettings"];
+        trace?: never;
+    };
+    "/api/v1/tenants/current/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista el equipo de colaboradores de la tienda y el límite del plan */
+        get: operations["TenantMembersController_listMembers"];
+        put?: never;
+        /** Invita o agrega un colaborador (ADMIN/STAFF) respetando la cuota maxStaff del plan */
+        post: operations["TenantMembersController_inviteMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/current/members/{memberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remueve un colaborador de la tienda (protege al OWNER primario) */
+        delete: operations["TenantMembersController_removeMember"];
+        options?: never;
+        head?: never;
+        /** Actualiza rol o permisos granulares de un colaborador */
+        patch: operations["TenantMembersController_updateMember"];
         trace?: never;
     };
 }
@@ -2541,6 +2663,19 @@ export interface components {
             /** @example true */
             isPublished: boolean;
         };
+        CreateCustomDomainDto: {
+            /**
+             * @description Dominio propio FQDN sin protocolo ni ruta (ej. www.mimarca.com o tienda.mimarca.com)
+             * @example www.mimarca.com
+             */
+            hostname: string;
+        };
+        AdminVerifyDomainDto: {
+            /** @default true */
+            isVerified: boolean;
+            /** @default true */
+            sslActive: boolean;
+        };
         ShippingAddressInputDto: {
             /** @example Sofía Ramírez */
             recipientName: string;
@@ -2776,6 +2911,26 @@ export interface components {
             minWholesaleQty?: Record<string, never> | null;
             /** @example 120 */
             stockReservationMins?: number;
+        };
+        InviteTenantMemberDto: {
+            /** @example despachos@urbanthreads.local */
+            email: string;
+            /** @example Diego López */
+            fullName: string;
+            /**
+             * @default STAFF
+             * @enum {string}
+             */
+            role: "ADMIN" | "STAFF";
+            /** @description Contraseña temporal inicial si la cuenta todavía no existe */
+            temporaryPassword?: string;
+            /** @description Permisos granulares opcionales (ej. {"orders": true, "billing": false}) */
+            permissions?: Record<string, never>;
+        };
+        UpdateTenantMemberDto: {
+            /** @enum {string} */
+            role?: "ADMIN" | "STAFF";
+            permissions?: Record<string, never> | null;
         };
     };
     responses: never;
@@ -5346,6 +5501,143 @@ export interface operations {
             };
         };
     };
+    DomainsController_checkCaddyTlsAsk: {
+        parameters: {
+            query: {
+                domain: string;
+            };
+            header: {
+                "x-caddy-tls-secret": string;
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DomainsController_listDomains: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DomainsController_addDomain: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCustomDomainDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DomainsController_verifyDomain: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                domainId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DomainsController_adminForceVerifyDomain: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                domainId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminVerifyDomainDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DomainsController_removeDomain: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                domainId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     OrdersController_checkout: {
         parameters: {
             query?: never;
@@ -5792,6 +6084,98 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TenantDetailDto"];
                 };
+            };
+        };
+    };
+    TenantMembersController_listMembers: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TenantMembersController_inviteMember: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteTenantMemberDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TenantMembersController_removeMember: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TenantMembersController_updateMember: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTenantMemberDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
