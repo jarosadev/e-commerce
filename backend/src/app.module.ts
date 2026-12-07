@@ -14,6 +14,7 @@ import { TenantStatusGuard } from './common/guards/tenant-status.guard';
 import { TenantResolutionInterceptor } from './common/interceptors/tenant-resolution.interceptor';
 import { EnvConfig, validateEnv } from './config/env.validation';
 import { PrismaModule } from './database/prisma.module';
+import { AbandonedCartsModule } from './modules/abandoned-carts/abandoned-carts.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
@@ -103,6 +104,7 @@ type JwtExpiresIn = NonNullable<JwtModuleOptions['signOptions']>['expiresIn'];
     StoreOpsModule,
     StorefrontModule,
     CartModule,
+    AbandonedCartsModule,
     OrdersModule,
     TenantsModule,
   ],

@@ -97,8 +97,13 @@ export class CartService {
 
       let cart = await tx.cart.findFirst({
         where: customerId
-          ? { tenantId: tenant.id, customerId, status: CartStatus.ACTIVE }
+          ? {
+              tenantId: tenant.id,
+              customerId,
+              status: { in: [CartStatus.ACTIVE, CartStatus.ABANDONED] },
+            }
           : { tenantId: tenant.id, guestToken: resolvedGuestToken, status: CartStatus.ACTIVE },
+        orderBy: [{ status: 'asc' }, { updatedAt: 'desc' }],
       });
 
       if (!cart) {
@@ -114,7 +119,7 @@ export class CartService {
       } else {
         await tx.cart.update({
           where: { id: cart.id },
-          data: { lastActivityAt: new Date() },
+          data: { status: CartStatus.ACTIVE, lastActivityAt: new Date() },
         });
       }
 
@@ -545,16 +550,17 @@ export class CartService {
     }
 
     const where: Prisma.CartWhereInput = customerId
-      ? { tenantId, customerId, status: CartStatus.ACTIVE }
+      ? { tenantId, customerId, status: { in: [CartStatus.ACTIVE, CartStatus.ABANDONED] } }
       : { tenantId, guestToken, status: CartStatus.ACTIVE };
 
     return this.prisma.cart.findFirst({
       where,
+      orderBy: [{ status: 'asc' }, { updatedAt: 'desc' }],
       include: this.cartInclude,
     });
   }
 
-  private async loadCartById(tenantId: string, cartId: string) {
+  async loadCartById(tenantId: string, cartId: string) {
     return this.prisma.cart.findFirst({
       where: { id: cartId, tenantId },
       include: this.cartInclude,
