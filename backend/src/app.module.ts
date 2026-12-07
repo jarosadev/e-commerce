@@ -21,6 +21,7 @@ import { OrdersModule } from './modules/orders/orders.module';
 import { PlansModule } from './modules/plans/plans.module';
 import { PlatformAdminModule } from './modules/platform-admin/platform-admin.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
+import { CsvImportModule } from './modules/csv-import/csv-import.module';
 import { StorageModule } from './modules/storage/storage.module';
 import { StoreOpsModule } from './modules/store-ops/store-ops.module';
 import { StorefrontModule } from './modules/storefront/storefront.module';
@@ -98,6 +99,7 @@ type JwtExpiresIn = NonNullable<JwtModuleOptions['signOptions']>['expiresIn'];
     SubscriptionsModule,
     StorageModule,
     CatalogModule,
+    CsvImportModule,
     StoreOpsModule,
     StorefrontModule,
     CartModule,
