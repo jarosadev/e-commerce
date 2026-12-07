@@ -880,6 +880,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/csv-imports/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Descarga la plantilla oficial CSV o Excel (.xlsx) para carga masiva */
+        get: operations["CsvImportController_downloadTemplate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/csv-imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista historial de importaciones masivas de la tienda */
+        get: operations["CsvImportController_listJobs"];
+        put?: never;
+        /** Crea y encola en BullMQ una importación masiva de productos, variantes y tramos B2B */
+        post: operations["CsvImportController_createImportJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/csv-imports/{jobId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consulta progreso y detalle de errores de una importación CSV/Excel */
+        get: operations["CsvImportController_getJob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/csv-imports/{jobId}/process": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Procesa o reintenta de forma directa un trabajo en estado QUEUED/FAILED */
+        post: operations["CsvImportController_processJobNow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/csv-imports/{jobId}/errors.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Descarga el reporte CSV de filas con error para corrección rápida */
+        get: operations["CsvImportController_downloadErrorsCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/store-ops/payment-methods": {
         parameters: {
             query?: never;
@@ -1018,6 +1104,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/storefront/products/{productId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StorefrontController_listProductReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/storefront/products/{slug}": {
         parameters: {
             query?: never;
@@ -1116,6 +1218,264 @@ export interface paths {
         post: operations["CartController_applyCoupon"];
         /** Remueve el cupón aplicado del carrito activo */
         delete: operations["CartController_removeCoupon"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/abandoned-carts/recover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reactiva y reconstruye un carrito abandonado mediante su enlace mágico firmado */
+        post: operations["AbandonedCartsController_recoverCart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/abandoned-carts/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Obtiene métricas de detección, recuperación e ingresos extra por carritos abandonados */
+        get: operations["AbandonedCartsController_getAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/abandoned-carts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista carritos abandonados y recuperados de la tienda */
+        get: operations["AbandonedCartsController_listAbandonedCarts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/abandoned-carts/scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dispara manualmente un escaneo de carritos inactivos para la tienda actual */
+        post: operations["AbandonedCartsController_triggerScan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista los cupones promocionales configurados en la tienda */
+        get: operations["CouponsController_listCoupons"];
+        put?: never;
+        /** Crea un cupón de descuento (% o monto fijo) con vigencia y límites */
+        post: operations["CouponsController_createCoupon"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coupons/{couponId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Elimina un cupón promocional de la tienda */
+        delete: operations["CouponsController_deleteCoupon"];
+        options?: never;
+        head?: never;
+        /** Actualiza configuración o activa/desactiva un cupón promocional */
+        patch: operations["CouponsController_updateCoupon"];
+        trace?: never;
+    };
+    "/api/v1/wishlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista los productos favoritos del comprador autenticado */
+        get: operations["WishlistController_listWishlist"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wishlist/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Agrega un producto a la lista de favoritos (idempotente) */
+        post: operations["WishlistController_addToWishlist"];
+        /** Elimina un producto de la lista de favoritos */
+        delete: operations["WishlistController_removeFromWishlist"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/eligible": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista productos de órdenes DELIVERED del comprador aún pendientes de reseña */
+        get: operations["ReviewsController_listEligibleReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publica una reseña verificada (1-5 estrellas) restringida a pedidos DELIVERED */
+        post: operations["ReviewsController_createVerifiedReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/manage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista todas las reseñas de la tienda para moderación del vendedor */
+        get: operations["ReviewsController_listForModeration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/manage/{reviewId}/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Publica u oculta una reseña de producto en la tienda */
+        patch: operations["ReviewsController_moderateReview"];
+        trace?: never;
+    };
+    "/api/v1/reports/sales.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exporta reporte de ventas y pedidos en formato CSV (Excel UTF-8) */
+        get: operations["ReportsController_exportSalesCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/customers.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exporta cartera de clientes de la tienda (RETAIL / WHOLESALE_B2B) en CSV */
+        get: operations["ReportsController_exportCustomersCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/catalog.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exporta el catálogo actual en el formato exacto del importador masivo CSV */
+        get: operations["ReportsController_exportCatalogCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1821,7 +2181,7 @@ export interface components {
              * @example catalog
              * @enum {string}
              */
-            scope: "catalog" | "branding" | "receipt";
+            scope: "catalog" | "branding" | "receipt" | "csv-import";
             /** @example image/webp */
             contentType: string;
             /**
@@ -2013,6 +2373,20 @@ export interface components {
         ReplaceWholesaleTiersDto: {
             tiers: components["schemas"]["WholesaleTierInputDto"][];
         };
+        CreateCsvImportDto: {
+            /**
+             * @description Clave privada en S3 obtenida vía POST /storage/presign-upload (scope: csv-import)
+             * @example tenants/uuid/csv-import/file.csv
+             */
+            fileKey?: string;
+            /** @description Contenido CSV UTF-8 directo (alternativa rápida sin presign S3) */
+            csvContent?: string;
+            /**
+             * @description Nombre del archivo original (.csv o .xlsx)
+             * @example catalogo-mayorista.csv
+             */
+            fileName?: string;
+        };
         CreatePaymentMethodDto: {
             /**
              * @example BANK_TRANSFER
@@ -2109,6 +2483,63 @@ export interface components {
         ApplyCartCouponDto: {
             /** @example BIENVENIDA10 */
             code: string;
+        };
+        RecoverAbandonedCartDto: {
+            /** @description Token firmado recibido en el enlace mágico del correo de recuperación */
+            token: string;
+        };
+        ScanAbandonedCartsDto: {
+            /**
+             * @description Minutos de inactividad para considerar un carrito abandonado (default: 180 = 3h)
+             * @default 180
+             */
+            inactiveMinutes: number;
+        };
+        CreateCouponDto: {
+            /** @example MAYORISTA15 */
+            code: string;
+            /**
+             * @example PERCENTAGE
+             * @enum {string}
+             */
+            discountType: "PERCENTAGE" | "FIXED_AMOUNT";
+            /** @example 15 */
+            value: number;
+            /** @example 50 */
+            minPurchaseAmount?: Record<string, never>;
+            /** @example 100 */
+            maxUses?: Record<string, never>;
+            /** @example 2026-12-31T23:59:59.000Z */
+            expiresAt?: Record<string, never>;
+            /** @default true */
+            isActive: boolean;
+        };
+        UpdateCouponDto: {
+            /** @enum {string} */
+            discountType?: "PERCENTAGE" | "FIXED_AMOUNT";
+            /** @example 20 */
+            value?: number;
+            /** @example 75 */
+            minPurchaseAmount?: Record<string, never>;
+            /** @example 200 */
+            maxUses?: Record<string, never>;
+            /** @example 2027-01-31T23:59:59.000Z */
+            expiresAt?: Record<string, never>;
+            isActive?: boolean;
+        };
+        CreateProductReviewDto: {
+            /** Format: uuid */
+            orderId: string;
+            /** Format: uuid */
+            productId: string;
+            /** @example 5 */
+            rating: number;
+            /** @example Excelente calidad textil y entrega puntual. */
+            comment?: string;
+        };
+        ModerateReviewDto: {
+            /** @example true */
+            isPublished: boolean;
         };
         ShippingAddressInputDto: {
             /** @example Sofía Ramírez */
@@ -3861,6 +4292,141 @@ export interface operations {
             };
         };
     };
+    CsvImportController_downloadTemplate: {
+        parameters: {
+            query?: {
+                format?: "csv" | "xlsx";
+            };
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CsvImportController_listJobs: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CsvImportController_createImportJob: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCsvImportDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CsvImportController_getJob: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CsvImportController_processJobNow: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CsvImportController_downloadErrorsCsv: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     StoreOpsController_listPaymentMethods: {
         parameters: {
             query?: never;
@@ -4148,6 +4714,28 @@ export interface operations {
             };
         };
     };
+    StorefrontController_listProductReviews: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     StorefrontController_getProductBySlug: {
         parameters: {
             query?: never;
@@ -4331,6 +4919,414 @@ export interface operations {
         };
     };
     CartController_removeCoupon: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AbandonedCartsController_recoverCart: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoverAbandonedCartDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AbandonedCartsController_getAnalytics: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AbandonedCartsController_listAbandonedCarts: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AbandonedCartsController_triggerScan: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScanAbandonedCartsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CouponsController_listCoupons: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CouponsController_createCoupon: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCouponDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CouponsController_deleteCoupon: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                couponId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CouponsController_updateCoupon: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                couponId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCouponDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WishlistController_listWishlist: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WishlistController_addToWishlist: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WishlistController_removeFromWishlist: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReviewsController_listEligibleReviews: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReviewsController_createVerifiedReview: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProductReviewDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReviewsController_listForModeration: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReviewsController_moderateReview: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModerateReviewDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReportsController_exportSalesCsv: {
+        parameters: {
+            query?: {
+                /** @description Fecha inicial ISO (YYYY-MM-DD) */
+                from?: string;
+                /** @description Fecha final ISO (YYYY-MM-DD) */
+                to?: string;
+                status?: "PENDING_PAYMENT" | "PAYMENT_UNDER_REVIEW" | "PAYMENT_VERIFIED" | "PREPARING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+            };
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReportsController_exportCustomersCsv: {
+        parameters: {
+            query?: {
+                tier?: "RETAIL" | "WHOLESALE_B2B";
+            };
+            header?: {
+                /** @description Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000) */
+                "x-tenant-host"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReportsController_exportCatalogCsv: {
         parameters: {
             query?: never;
             header?: {
