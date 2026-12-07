@@ -13,6 +13,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { PlatformRole } from '@prisma/client';
 import { Request } from 'express';
 import { AuthenticatedUserContext, ResolvedTenantContext } from '../../common/cls/cls.types';
@@ -41,6 +42,7 @@ export class OrdersController {
 
   @Post('checkout')
   @OptionalAuth()
+  @Throttle({ default: { limit: 25, ttl: 60000 } })
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary:

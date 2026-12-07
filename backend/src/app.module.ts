@@ -11,6 +11,7 @@ import { GlobalExceptionFilter } from './common/filters/global-exception.filter'
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { TenantStatusGuard } from './common/guards/tenant-status.guard';
+import { RequestLoggingInterceptor } from './common/interceptors/request-logging.interceptor';
 import { TenantResolutionInterceptor } from './common/interceptors/tenant-resolution.interceptor';
 import { EnvConfig, validateEnv } from './config/env.validation';
 import { PrismaModule } from './database/prisma.module';
@@ -136,6 +137,10 @@ type JwtExpiresIn = NonNullable<JwtModuleOptions['signOptions']>['expiresIn'];
     {
       provide: APP_INTERCEPTOR,
       useClass: TenantResolutionInterceptor,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: RequestLoggingInterceptor,
     },
   ],
 })
