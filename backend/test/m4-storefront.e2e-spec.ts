@@ -31,7 +31,7 @@ describe('M4 Storefront (E2E)', () => {
 
     prisma = app.get(PrismaService);
     redis = app.get(RedisService);
-    
+
     // Get a tenant for testing
     const tenant = await prisma.tenant.findFirstOrThrow({ where: { slug: 'moda-mayorista' } });
     tenantId = tenant.id;
@@ -54,16 +54,16 @@ describe('M4 Storefront (E2E)', () => {
 
   it('GET /api/v1/storefront/products/:slug returns a product', async () => {
     const product = await prisma.product.findFirst({
-        where: { tenantId: tenantId },
+      where: { tenantId: tenantId },
     });
-    
-    if (product) {
-        const res = await request(app.getHttpServer())
-          .get(`/api/v1/storefront/products/${product.slug}`)
-          .set('x-tenant-host', 'moda-mayorista.localhost:3000')
-          .expect(200);
 
-        expect(res.body).toHaveProperty('slug', product.slug);
+    if (product) {
+      const res = await request(app.getHttpServer())
+        .get(`/api/v1/storefront/products/${product.slug}`)
+        .set('x-tenant-host', 'moda-mayorista.localhost:3000')
+        .expect(200);
+
+      expect(res.body).toHaveProperty('slug', product.slug);
     }
   });
 });

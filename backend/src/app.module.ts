@@ -11,6 +11,7 @@ import { GlobalExceptionFilter } from './common/filters/global-exception.filter'
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { TenantStatusGuard } from './common/guards/tenant-status.guard';
+import { RequestLoggingInterceptor } from './common/interceptors/request-logging.interceptor';
 import { TenantResolutionInterceptor } from './common/interceptors/tenant-resolution.interceptor';
 import { EnvConfig, validateEnv } from './config/env.validation';
 import { PrismaModule } from './database/prisma.module';
@@ -23,6 +24,7 @@ import { PlansModule } from './modules/plans/plans.module';
 import { PlatformAdminModule } from './modules/platform-admin/platform-admin.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { CsvImportModule } from './modules/csv-import/csv-import.module';
+import { DomainsModule } from './modules/domains/domains.module';
 import { GrowthModule } from './modules/growth/growth.module';
 import { StorageModule } from './modules/storage/storage.module';
 import { StoreOpsModule } from './modules/store-ops/store-ops.module';
@@ -107,6 +109,7 @@ type JwtExpiresIn = NonNullable<JwtModuleOptions['signOptions']>['expiresIn'];
     CartModule,
     AbandonedCartsModule,
     GrowthModule,
+    DomainsModule,
     OrdersModule,
     TenantsModule,
   ],
@@ -134,6 +137,10 @@ type JwtExpiresIn = NonNullable<JwtModuleOptions['signOptions']>['expiresIn'];
     {
       provide: APP_INTERCEPTOR,
       useClass: TenantResolutionInterceptor,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: RequestLoggingInterceptor,
     },
   ],
 })

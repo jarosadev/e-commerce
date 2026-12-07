@@ -19,6 +19,7 @@ import {
 import { AuthenticatedUserContext, ResolvedTenantContext } from '../../common/cls/cls.types';
 import { EnvConfig } from '../../config/env.validation';
 import { PrismaService } from '../../database/prisma.service';
+import { randomBytes } from 'crypto';
 import { CartService } from '../cart/cart.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { StorageService } from '../storage/storage.service';
@@ -173,8 +174,8 @@ export class OrdersService {
 
       const year = new Date().getFullYear();
       const existingOrdersCount = await tx.order.count({ where: { tenantId: tenant.id } });
-      const randomTail = String(Date.now()).slice(-3);
-      const orderNumber = `ORD-${year}-${String(existingOrdersCount + 1).padStart(4, '0')}-${randomTail}`;
+      const uniqueSuffix = randomBytes(3).toString('hex').toUpperCase();
+      const orderNumber = `ORD-${year}-${String(existingOrdersCount + 1).padStart(4, '0')}-${uniqueSuffix}`;
 
       const order = await tx.order.create({
         data: {

@@ -6,6 +6,7 @@ import {
   Building2,
   CreditCard,
   ExternalLink,
+  Globe,
   Package,
   Palette,
   Plus,
@@ -36,6 +37,7 @@ const NAV_ITEMS = [
   { href: '/dashboard/catalog', label: 'Catálogo & B2B', icon: Package },
   { href: '/dashboard/growth', label: 'Crecimiento Pro', icon: TrendingUp },
   { href: '/dashboard/theme', label: 'Diseño & Marca', icon: Palette },
+  { href: '/dashboard/domains', label: 'Dominios & Equipo', icon: Globe },
   { href: '/dashboard/settings', label: 'Pagos, Envíos & Clientes', icon: Sliders },
 ];
 

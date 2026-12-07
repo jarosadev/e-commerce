@@ -10,19 +10,26 @@ async function StoreContent({ paramsPromise }: { paramsPromise: Promise<{ domain
   const params = await paramsPromise;
   const domain = params.domain;
   const headersList = await headers();
-  const tenantHost = headersList.get('x-tenant-host') || `${domain}.localhost:3000`;
-  const reqHeaders = {
+  const isCustomHostname = domain.includes('.');
+  const tenantHost =
+    headersList.get('x-tenant-host') || (isCustomHostname ? domain : `${domain}.localhost:3000`);
+  const reqHeaders: Record<string, string> = {
     'x-tenant-host': tenantHost,
-    'x-tenant-slug': domain,
     'Content-Type': 'application/json',
+    ...(!isCustomHostname ? { 'x-tenant-slug': domain } : {}),
   };
 
+  const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1').replace(
+    /\/+$/,
+    '',
+  );
+
   const [configRes, productsRes] = await Promise.all([
-    fetch('http://localhost:4000/api/v1/storefront/config', {
+    fetch(`${apiBase}/storefront/config`, {
       headers: reqHeaders,
       cache: 'no-store',
     }),
-    fetch('http://localhost:4000/api/v1/storefront/products?limit=40', {
+    fetch(`${apiBase}/storefront/products?limit=40`, {
       headers: reqHeaders,
       cache: 'no-store',
     }),

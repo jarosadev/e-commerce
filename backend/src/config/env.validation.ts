@@ -49,6 +49,15 @@ export const envSchema = z.object({
   MERCADOPAGO_WEBHOOK_SECRET: z.string().optional().default(''),
   SUBSCRIPTION_GRACE_DAYS: z.coerce.number().int().min(1).max(30).default(5),
   SUBSCRIPTION_REMINDER_DAYS: z.coerce.number().int().min(1).max(14).default(3),
+
+  PLATFORM_CNAME_TARGET: z.string().default('shops.vendexa.app'),
+  CLOUDFLARE_ZONE_ID: z.string().optional().default(''),
+  CLOUDFLARE_API_TOKEN: z.string().optional().default(''),
+  CADDY_TLS_ASK_SECRET: z.string().optional().default(''),
+  TRUST_PROXY: z
+    .union([z.boolean(), z.string()])
+    .default(false)
+    .transform((v) => (typeof v === 'boolean' ? v : v.toLowerCase() === 'true')),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

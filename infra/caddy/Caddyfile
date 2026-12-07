@@ -1,0 +1,58 @@
+# ==============================================================================
+# Vendexa SaaS — Production Reverse Proxy + On-Demand TLS (Subdomains & Custom Domains)
+# ==============================================================================
+{
+	email {$ACME_EMAIL:ops@vendexa.app}
+	on_demand_tls {
+		ask http://backend:4000/api/v1/domains/tls/ask
+		interval 2m
+		burst 10
+	}
+}
+
+# Plataforma raíz y API
+{$PLATFORM_BASE_DOMAIN:vendexa.app}, www.{$PLATFORM_BASE_DOMAIN:vendexa.app} {
+	encode gzip zstd
+
+	handle /api/* {
+		reverse_proxy backend:4000 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
+
+# Subdominios automáticos (*.vendexa.app) y Dominios Propios Verificados (www.mimarca.com)
+https:// {
+	tls {
+		on_demand
+	}
+
+	encode gzip zstd
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy backend:4000 {
+			header_up X-Tenant-Host {host}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	handle {
+		reverse_proxy frontend:3000 {
+			header_up X-Tenant-Host {host}
+		}
+	}
+}

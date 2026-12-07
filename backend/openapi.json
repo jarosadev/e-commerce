@@ -4766,6 +4766,255 @@
         ]
       }
     },
+    "/api/v1/domains/tls/ask": {
+      "get": {
+        "operationId": "DomainsController_checkCaddyTlsAsk",
+        "parameters": [
+          {
+            "name": "domain",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "www.mimarca.com",
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-caddy-tls-secret",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Hook de autorización On-Demand TLS (Caddy) para emitir certificados SSL solo a dominios verificados",
+        "tags": [
+          "Custom Domains & Automatic SSL (Pro)"
+        ]
+      }
+    },
+    "/api/v1/domains": {
+      "get": {
+        "operationId": "DomainsController_listDomains",
+        "parameters": [
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Lista dominios propios de la tienda con instrucciones DNS CNAME/TXT",
+        "tags": [
+          "Custom Domains & Automatic SSL (Pro)"
+        ]
+      },
+      "post": {
+        "operationId": "DomainsController_addDomain",
+        "parameters": [
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomDomainDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Vincula un dominio propio (ej. www.mimarca.com) y genera token TXT de verificación",
+        "tags": [
+          "Custom Domains & Automatic SSL (Pro)"
+        ]
+      }
+    },
+    "/api/v1/domains/{domainId}/verify": {
+      "post": {
+        "operationId": "DomainsController_verifyDomain",
+        "parameters": [
+          {
+            "name": "domainId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Ejecuta verificación DNS en vivo (TXT/CNAME/Cloudflare) y activa SSL del dominio",
+        "tags": [
+          "Custom Domains & Automatic SSL (Pro)"
+        ]
+      }
+    },
+    "/api/v1/domains/{domainId}/admin-verify": {
+      "patch": {
+        "operationId": "DomainsController_adminForceVerifyDomain",
+        "parameters": [
+          {
+            "name": "domainId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminVerifyDomainDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Verificación manual asistida por SuperAdmin (soporte DNS/SSL)",
+        "tags": [
+          "Custom Domains & Automatic SSL (Pro)"
+        ]
+      }
+    },
+    "/api/v1/domains/{domainId}": {
+      "delete": {
+        "operationId": "DomainsController_removeDomain",
+        "parameters": [
+          {
+            "name": "domainId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Desvincula y elimina un dominio propio invalidando la caché Redis",
+        "tags": [
+          "Custom Domains & Automatic SSL (Pro)"
+        ]
+      }
+    },
     "/api/v1/orders/checkout": {
       "post": {
         "operationId": "OrdersController_checkout",
@@ -5615,6 +5864,170 @@
         "summary": "Actualiza la configuración operativa y reglas B2B de la tienda (WhatsApp, moneda, mínimos mayoristas)",
         "tags": [
           "Tenants"
+        ]
+      }
+    },
+    "/api/v1/tenants/current/members": {
+      "get": {
+        "operationId": "TenantMembersController_listMembers",
+        "parameters": [
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Lista el equipo de colaboradores de la tienda y el límite del plan",
+        "tags": [
+          "Store Team & Staff RBAC"
+        ]
+      },
+      "post": {
+        "operationId": "TenantMembersController_inviteMember",
+        "parameters": [
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteTenantMemberDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Invita o agrega un colaborador (ADMIN/STAFF) respetando la cuota maxStaff del plan",
+        "tags": [
+          "Store Team & Staff RBAC"
+        ]
+      }
+    },
+    "/api/v1/tenants/current/members/{memberId}": {
+      "patch": {
+        "operationId": "TenantMembersController_updateMember",
+        "parameters": [
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTenantMemberDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Actualiza rol o permisos granulares de un colaborador",
+        "tags": [
+          "Store Team & Staff RBAC"
+        ]
+      },
+      "delete": {
+        "operationId": "TenantMembersController_removeMember",
+        "parameters": [
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Remueve un colaborador de la tienda (protege al OWNER primario)",
+        "tags": [
+          "Store Team & Staff RBAC"
         ]
       }
     }
@@ -7699,6 +8112,32 @@
           "isPublished"
         ]
       },
+      "CreateCustomDomainDto": {
+        "type": "object",
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "description": "Dominio propio FQDN sin protocolo ni ruta (ej. www.mimarca.com o tienda.mimarca.com)",
+            "example": "www.mimarca.com"
+          }
+        },
+        "required": [
+          "hostname"
+        ]
+      },
+      "AdminVerifyDomainDto": {
+        "type": "object",
+        "properties": {
+          "isVerified": {
+            "type": "boolean",
+            "default": true
+          },
+          "sslActive": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
       "ShippingAddressInputDto": {
         "type": "object",
         "properties": {
@@ -8358,6 +8797,56 @@
           "stockReservationMins": {
             "type": "number",
             "example": 120
+          }
+        }
+      },
+      "InviteTenantMemberDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "despachos@urbanthreads.local"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Diego López"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "STAFF"
+            ],
+            "default": "STAFF"
+          },
+          "temporaryPassword": {
+            "type": "string",
+            "description": "Contraseña temporal inicial si la cuenta todavía no existe",
+            "minLength": 8
+          },
+          "permissions": {
+            "type": "object",
+            "description": "Permisos granulares opcionales (ej. {\"orders\": true, \"billing\": false})"
+          }
+        },
+        "required": [
+          "email",
+          "fullName"
+        ]
+      },
+      "UpdateTenantMemberDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "STAFF"
+            ]
+          },
+          "permissions": {
+            "type": "object",
+            "nullable": true
           }
         }
       }
