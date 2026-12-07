@@ -2834,6 +2834,267 @@
         ]
       }
     },
+    "/api/v1/csv-imports/template": {
+      "get": {
+        "operationId": "CsvImportController_downloadTemplate",
+        "parameters": [
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "csv",
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx"
+              ]
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Descarga la plantilla oficial CSV o Excel (.xlsx) para carga masiva",
+        "tags": [
+          "CSV / Excel Bulk Importer (Pro)"
+        ]
+      }
+    },
+    "/api/v1/csv-imports": {
+      "post": {
+        "operationId": "CsvImportController_createImportJob",
+        "parameters": [
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCsvImportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Crea y encola en BullMQ una importación masiva de productos, variantes y tramos B2B",
+        "tags": [
+          "CSV / Excel Bulk Importer (Pro)"
+        ]
+      },
+      "get": {
+        "operationId": "CsvImportController_listJobs",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Lista historial de importaciones masivas de la tienda",
+        "tags": [
+          "CSV / Excel Bulk Importer (Pro)"
+        ]
+      }
+    },
+    "/api/v1/csv-imports/{jobId}": {
+      "get": {
+        "operationId": "CsvImportController_getJob",
+        "parameters": [
+          {
+            "name": "jobId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Consulta progreso y detalle de errores de una importación CSV/Excel",
+        "tags": [
+          "CSV / Excel Bulk Importer (Pro)"
+        ]
+      }
+    },
+    "/api/v1/csv-imports/{jobId}/process": {
+      "post": {
+        "operationId": "CsvImportController_processJobNow",
+        "parameters": [
+          {
+            "name": "jobId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Procesa o reintenta de forma directa un trabajo en estado QUEUED/FAILED",
+        "tags": [
+          "CSV / Excel Bulk Importer (Pro)"
+        ]
+      }
+    },
+    "/api/v1/csv-imports/{jobId}/errors.csv": {
+      "get": {
+        "operationId": "CsvImportController_downloadErrorsCsv",
+        "parameters": [
+          {
+            "name": "jobId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Descarga el reporte CSV de filas con error para corrección rápida",
+        "tags": [
+          "CSV / Excel Bulk Importer (Pro)"
+        ]
+      }
+    },
     "/api/v1/store-ops/payment-methods": {
       "get": {
         "operationId": "StoreOpsController_listPaymentMethods",
@@ -3429,6 +3690,38 @@
         ]
       }
     },
+    "/api/v1/storefront/products/{productId}/reviews": {
+      "get": {
+        "operationId": "StorefrontController_listProductReviews",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Storefront"
+        ]
+      }
+    },
     "/api/v1/storefront/products/{slug}": {
       "get": {
         "operationId": "StorefrontController_getProductBySlug",
@@ -3707,6 +4000,769 @@
         "summary": "Remueve el cupón aplicado del carrito activo",
         "tags": [
           "Cart (Smart B2C & B2B Engine)"
+        ]
+      }
+    },
+    "/api/v1/abandoned-carts/recover": {
+      "post": {
+        "operationId": "AbandonedCartsController_recoverCart",
+        "parameters": [
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecoverAbandonedCartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Reactiva y reconstruye un carrito abandonado mediante su enlace mágico firmado",
+        "tags": [
+          "Abandoned Carts Recovery (Pro)"
+        ]
+      }
+    },
+    "/api/v1/abandoned-carts/analytics": {
+      "get": {
+        "operationId": "AbandonedCartsController_getAnalytics",
+        "parameters": [
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Obtiene métricas de detección, recuperación e ingresos extra por carritos abandonados",
+        "tags": [
+          "Abandoned Carts Recovery (Pro)"
+        ]
+      }
+    },
+    "/api/v1/abandoned-carts": {
+      "get": {
+        "operationId": "AbandonedCartsController_listAbandonedCarts",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Lista carritos abandonados y recuperados de la tienda",
+        "tags": [
+          "Abandoned Carts Recovery (Pro)"
+        ]
+      }
+    },
+    "/api/v1/abandoned-carts/scan": {
+      "post": {
+        "operationId": "AbandonedCartsController_triggerScan",
+        "parameters": [
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanAbandonedCartsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Dispara manualmente un escaneo de carritos inactivos para la tienda actual",
+        "tags": [
+          "Abandoned Carts Recovery (Pro)"
+        ]
+      }
+    },
+    "/api/v1/coupons": {
+      "get": {
+        "operationId": "CouponsController_listCoupons",
+        "parameters": [
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Lista los cupones promocionales configurados en la tienda",
+        "tags": [
+          "Coupons Management"
+        ]
+      },
+      "post": {
+        "operationId": "CouponsController_createCoupon",
+        "parameters": [
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCouponDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Crea un cupón de descuento (% o monto fijo) con vigencia y límites",
+        "tags": [
+          "Coupons Management"
+        ]
+      }
+    },
+    "/api/v1/coupons/{couponId}": {
+      "patch": {
+        "operationId": "CouponsController_updateCoupon",
+        "parameters": [
+          {
+            "name": "couponId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCouponDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Actualiza configuración o activa/desactiva un cupón promocional",
+        "tags": [
+          "Coupons Management"
+        ]
+      },
+      "delete": {
+        "operationId": "CouponsController_deleteCoupon",
+        "parameters": [
+          {
+            "name": "couponId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Elimina un cupón promocional de la tienda",
+        "tags": [
+          "Coupons Management"
+        ]
+      }
+    },
+    "/api/v1/wishlist": {
+      "get": {
+        "operationId": "WishlistController_listWishlist",
+        "parameters": [
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Lista los productos favoritos del comprador autenticado",
+        "tags": [
+          "Wishlist (Buyer Favorites)"
+        ]
+      }
+    },
+    "/api/v1/wishlist/{productId}": {
+      "post": {
+        "operationId": "WishlistController_addToWishlist",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Agrega un producto a la lista de favoritos (idempotente)",
+        "tags": [
+          "Wishlist (Buyer Favorites)"
+        ]
+      },
+      "delete": {
+        "operationId": "WishlistController_removeFromWishlist",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Elimina un producto de la lista de favoritos",
+        "tags": [
+          "Wishlist (Buyer Favorites)"
+        ]
+      }
+    },
+    "/api/v1/reviews/eligible": {
+      "get": {
+        "operationId": "ReviewsController_listEligibleReviews",
+        "parameters": [
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Lista productos de órdenes DELIVERED del comprador aún pendientes de reseña",
+        "tags": [
+          "Verified Product Reviews"
+        ]
+      }
+    },
+    "/api/v1/reviews": {
+      "post": {
+        "operationId": "ReviewsController_createVerifiedReview",
+        "parameters": [
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Publica una reseña verificada (1-5 estrellas) restringida a pedidos DELIVERED",
+        "tags": [
+          "Verified Product Reviews"
+        ]
+      }
+    },
+    "/api/v1/reviews/manage": {
+      "get": {
+        "operationId": "ReviewsController_listForModeration",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Lista todas las reseñas de la tienda para moderación del vendedor",
+        "tags": [
+          "Verified Product Reviews"
+        ]
+      }
+    },
+    "/api/v1/reviews/manage/{reviewId}/visibility": {
+      "patch": {
+        "operationId": "ReviewsController_moderateReview",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerateReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Publica u oculta una reseña de producto en la tienda",
+        "tags": [
+          "Verified Product Reviews"
+        ]
+      }
+    },
+    "/api/v1/reports/sales.csv": {
+      "get": {
+        "operationId": "ReportsController_exportSalesCsv",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Fecha inicial ISO (YYYY-MM-DD)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Fecha final ISO (YYYY-MM-DD)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_PAYMENT",
+                "PAYMENT_UNDER_REVIEW",
+                "PAYMENT_VERIFIED",
+                "PREPARING",
+                "SHIPPED",
+                "DELIVERED",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Exporta reporte de ventas y pedidos en formato CSV (Excel UTF-8)",
+        "tags": [
+          "Store CSV Reports"
+        ]
+      }
+    },
+    "/api/v1/reports/customers.csv": {
+      "get": {
+        "operationId": "ReportsController_exportCustomersCsv",
+        "parameters": [
+          {
+            "name": "tier",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "RETAIL",
+                "WHOLESALE_B2B"
+              ]
+            }
+          },
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Exporta cartera de clientes de la tienda (RETAIL / WHOLESALE_B2B) en CSV",
+        "tags": [
+          "Store CSV Reports"
+        ]
+      }
+    },
+    "/api/v1/reports/catalog.csv": {
+      "get": {
+        "operationId": "ReportsController_exportCatalogCsv",
+        "parameters": [
+          {
+            "name": "x-tenant-host",
+            "in": "header",
+            "required": false,
+            "description": "Hostname de tienda para resolución multi-tenant (ej. moda-mayorista.localhost:3000)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          },
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Exporta el catálogo actual en el formato exacto del importador masivo CSV",
+        "tags": [
+          "Store CSV Reports"
         ]
       }
     },
@@ -5734,7 +6790,8 @@
             "enum": [
               "catalog",
               "branding",
-              "receipt"
+              "receipt",
+              "csv-import"
             ],
             "example": "catalog"
           },
@@ -6233,6 +7290,25 @@
           "tiers"
         ]
       },
+      "CreateCsvImportDto": {
+        "type": "object",
+        "properties": {
+          "fileKey": {
+            "type": "string",
+            "description": "Clave privada en S3 obtenida vía POST /storage/presign-upload (scope: csv-import)",
+            "example": "tenants/uuid/csv-import/file.csv"
+          },
+          "csvContent": {
+            "type": "string",
+            "description": "Contenido CSV UTF-8 directo (alternativa rápida sin presign S3)"
+          },
+          "fileName": {
+            "type": "string",
+            "description": "Nombre del archivo original (.csv o .xlsx)",
+            "example": "catalogo-mayorista.csv"
+          }
+        }
+      },
       "CreatePaymentMethodDto": {
         "type": "object",
         "properties": {
@@ -6483,6 +7559,144 @@
         },
         "required": [
           "code"
+        ]
+      },
+      "RecoverAbandonedCartDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Token firmado recibido en el enlace mágico del correo de recuperación"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "ScanAbandonedCartsDto": {
+        "type": "object",
+        "properties": {
+          "inactiveMinutes": {
+            "type": "number",
+            "description": "Minutos de inactividad para considerar un carrito abandonado (default: 180 = 3h)",
+            "default": 180,
+            "minimum": 1,
+            "maximum": 43200
+          }
+        }
+      },
+      "CreateCouponDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "MAYORISTA15"
+          },
+          "discountType": {
+            "type": "string",
+            "enum": [
+              "PERCENTAGE",
+              "FIXED_AMOUNT"
+            ],
+            "example": "PERCENTAGE"
+          },
+          "value": {
+            "type": "number",
+            "example": 15
+          },
+          "minPurchaseAmount": {
+            "type": "object",
+            "example": 50
+          },
+          "maxUses": {
+            "type": "object",
+            "example": 100
+          },
+          "expiresAt": {
+            "type": "object",
+            "example": "2026-12-31T23:59:59.000Z"
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "code",
+          "discountType",
+          "value"
+        ]
+      },
+      "UpdateCouponDto": {
+        "type": "object",
+        "properties": {
+          "discountType": {
+            "type": "string",
+            "enum": [
+              "PERCENTAGE",
+              "FIXED_AMOUNT"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 20
+          },
+          "minPurchaseAmount": {
+            "type": "object",
+            "example": 75
+          },
+          "maxUses": {
+            "type": "object",
+            "example": 200
+          },
+          "expiresAt": {
+            "type": "object",
+            "example": "2027-01-31T23:59:59.000Z"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateProductReviewDto": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rating": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 1200,
+            "example": "Excelente calidad textil y entrega puntual."
+          }
+        },
+        "required": [
+          "orderId",
+          "productId",
+          "rating"
+        ]
+      },
+      "ModerateReviewDto": {
+        "type": "object",
+        "properties": {
+          "isPublished": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "isPublished"
         ]
       },
       "ShippingAddressInputDto": {
