@@ -3,6 +3,7 @@ import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { NOTIFICATIONS_QUEUE, NOTIFICATION_JOBS } from './notifications.constants';
 import {
+  AbandonedCartRecoveryJobData,
   OrderCreatedCustomerJobData,
   OrderCreatedSellerJobData,
   OrderPaymentRejectedJobData,
@@ -155,6 +156,19 @@ export class NotificationsService implements OnModuleDestroy {
     const job = await this.notificationsQueue.add(NOTIFICATION_JOBS.ORDER_STATUS_UPDATED, payload);
     this.logger.debug(
       `Encolado email estado ${payload.status} orden ${payload.orderNumber} (${job.id ?? 'no-id'})`,
+    );
+    return job.id;
+  }
+
+  async sendAbandonedCartRecovery(
+    payload: AbandonedCartRecoveryJobData,
+  ): Promise<string | undefined> {
+    const job = await this.notificationsQueue.add(
+      NOTIFICATION_JOBS.ABANDONED_CART_RECOVERY,
+      payload,
+    );
+    this.logger.debug(
+      `Encolado email recuperación de carrito (${job.id ?? 'no-id'}) para ${payload.to}`,
     );
     return job.id;
   }

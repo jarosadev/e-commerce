@@ -14,6 +14,7 @@ import { TenantStatusGuard } from './common/guards/tenant-status.guard';
 import { TenantResolutionInterceptor } from './common/interceptors/tenant-resolution.interceptor';
 import { EnvConfig, validateEnv } from './config/env.validation';
 import { PrismaModule } from './database/prisma.module';
+import { AbandonedCartsModule } from './modules/abandoned-carts/abandoned-carts.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
@@ -21,6 +22,8 @@ import { OrdersModule } from './modules/orders/orders.module';
 import { PlansModule } from './modules/plans/plans.module';
 import { PlatformAdminModule } from './modules/platform-admin/platform-admin.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
+import { CsvImportModule } from './modules/csv-import/csv-import.module';
+import { GrowthModule } from './modules/growth/growth.module';
 import { StorageModule } from './modules/storage/storage.module';
 import { StoreOpsModule } from './modules/store-ops/store-ops.module';
 import { StorefrontModule } from './modules/storefront/storefront.module';
@@ -98,9 +101,12 @@ type JwtExpiresIn = NonNullable<JwtModuleOptions['signOptions']>['expiresIn'];
     SubscriptionsModule,
     StorageModule,
     CatalogModule,
+    CsvImportModule,
     StoreOpsModule,
     StorefrontModule,
     CartModule,
+    AbandonedCartsModule,
+    GrowthModule,
     OrdersModule,
     TenantsModule,
   ],

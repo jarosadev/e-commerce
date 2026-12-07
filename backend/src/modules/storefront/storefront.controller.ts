@@ -1,4 +1,14 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, Param } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Public } from '../../common/decorators/public.decorator';
 import { RequireTenant } from '../../common/decorators/require-tenant.decorator';
@@ -25,6 +35,14 @@ export class StorefrontController {
     @Query() query: StorefrontProductsQueryDto,
   ) {
     return this.storefrontService.listProducts(tenant.id, query);
+  }
+
+  @Get('products/:productId/reviews')
+  listProductReviews(
+    @CurrentTenant() tenant: ResolvedTenantContext,
+    @Param('productId', ParseUUIDPipe) productId: string,
+  ) {
+    return this.storefrontService.listProductReviews(tenant.id, productId);
   }
 
   @Get('products/:slug')

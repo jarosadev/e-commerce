@@ -52,6 +52,17 @@ describe('StorageService', () => {
     expect(receiptRes.isPrivate).toBe(true);
     expect(receiptRes.publicUrl).toBeNull();
     expect(receiptRes.objectKey).toMatch(/^tenants\/tenant-123\/receipt\/.+\.pdf$/);
+
+    const csvRes = await service.createPresignedUploadUrl('tenant-123', {
+      scope: StorageUploadScope.CSV_IMPORT,
+      contentType: 'text/csv',
+      sizeBytes: 120_000,
+    });
+
+    expect(csvRes.bucket).toBe('receipts-private');
+    expect(csvRes.isPrivate).toBe(true);
+    expect(csvRes.publicUrl).toBeNull();
+    expect(csvRes.objectKey).toMatch(/^tenants\/tenant-123\/csv-import\/.+\.csv$/);
   });
 
   it('rejects disallowed MIME types and oversized files', async () => {

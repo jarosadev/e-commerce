@@ -124,3 +124,21 @@ export interface OrderStatusUpdatedJobData {
   trackingCode?: string;
   trackingUrl?: string;
 }
+
+export interface AbandonedCartRecoveryItemPreview {
+  productName: string;
+  variantTitle: string;
+  quantity: number;
+  unitPrice: string | number;
+}
+
+export interface AbandonedCartRecoveryJobData {
+  to: string;
+  customerName: string;
+  storeName: string;
+  itemsCount: number;
+  estimatedTotal: string | number;
+  currency: string;
+  recoveryUrl: string;
+  itemsPreview: AbandonedCartRecoveryItemPreview[];
+}

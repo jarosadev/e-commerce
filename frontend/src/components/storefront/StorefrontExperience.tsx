@@ -5,12 +5,14 @@ import Link from 'next/link';
 import {
   ArrowRight,
   CheckCircle2,
+  Heart,
   Layers,
   Minus,
   Package,
   Plus,
   Search,
   ShoppingCart,
+  Star,
   Tag,
   Trash2,
   Truck,
@@ -75,6 +77,23 @@ export interface StorefrontProduct {
   }>;
   lowestRetailPrice: number;
   lowestWholesalePrice: number | null;
+  ratingAvg?: number | null;
+  reviewsCount?: number;
+}
+
+interface PublicReviewsResponse {
+  productId: string;
+  productName: string;
+  averageRating: number | null;
+  reviewsCount: number;
+  items: Array<{
+    id: string;
+    rating: number;
+    comment: string | null;
+    authorName: string;
+    verifiedPurchase: boolean;
+    createdAt: string;
+  }>;
 }
 
 interface HydratedCart {
@@ -144,6 +163,8 @@ export function StorefrontExperience({
   const [cart, setCart] = useState<HydratedCart | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [couponInput, setCouponInput] = useState('');
+  const [wishlistIds, setWishlistIds] = useState<Set<string>>(new Set());
+  const [reviewsModal, setReviewsModal] = useState<PublicReviewsResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -186,13 +207,104 @@ export function StorefrontExperience({
     }
     let active = true;
     const run = async () => {
-      if (active) await loadCart();
+      if (!active) return;
+
+      // Soporte de enlace mágico de recuperación de carrito abandonado (?recoverCart=<token>)
+      const params =
+        typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+      const recoverToken = params?.get('recoverCart');
+
+      if (recoverToken) {
+        try {
+          const recRes = await apiClient.post<{
+            recovered: boolean;
+            guestToken: string | null;
+            message: string;
+            cart: HydratedCart | null;
+          }>(
+            '/abandoned-carts/recover',
+            { token: recoverToken },
+            { headers: { 'x-tenant-slug': config.slug } },
+          );
+          if (active && recRes.data.recovered && recRes.data.cart) {
+            persistGuestToken(recRes.data.guestToken);
+            setCart(recRes.data.cart);
+            setDrawerOpen(true);
+            setToast(recRes.data.message);
+          } else if (active && recRes.data.message) {
+            setToast(recRes.data.message);
+          }
+          if (typeof window !== 'undefined') {
+            params?.delete('recoverCart');
+            const qs = params?.toString();
+            window.history.replaceState(
+              {},
+              '',
+              `${window.location.pathname}${qs ? `?${qs}` : ''}`,
+            );
+          }
+        } catch (err) {
+          if (active) {
+            setError(extractErrorMessage(err, 'El enlace de recuperación no es válido o expiró.'));
+          }
+          await loadCart();
+        }
+      } else {
+        await loadCart();
+      }
+
+      // Cargar Wishlist si el comprador está autenticado (silencioso si es invitado)
+      try {
+        const wlRes = await apiClient.get<Array<{ productId: string }>>('/wishlist', {
+          headers: { 'x-tenant-slug': config.slug },
+        });
+        if (active) {
+          setWishlistIds(new Set(wlRes.data.map((item) => item.productId)));
+        }
+      } catch {
+        // Invitado sin sesión
+      }
     };
     void run();
     return () => {
       active = false;
     };
-  }, [config.slug, loadCart]);
+  }, [config.slug, loadCart, persistGuestToken]);
+
+  const handleToggleWishlist = async (productId: string) => {
+    const isSaved = wishlistIds.has(productId);
+    try {
+      const headers = { 'x-tenant-slug': config.slug };
+      if (isSaved) {
+        await apiClient.delete(`/wishlist/${productId}`, { headers });
+        setWishlistIds((prev) => {
+          const next = new Set(prev);
+          next.delete(productId);
+          return next;
+        });
+        setToast('Producto eliminado de tus favoritos.');
+      } else {
+        await apiClient.post(`/wishlist/${productId}`, {}, { headers });
+        setWishlistIds((prev) => new Set(prev).add(productId));
+        setToast('Producto guardado en tus favoritos.');
+      }
+      setTimeout(() => setToast(null), 2500);
+    } catch {
+      setError('Inicia sesión en "Mi Cuenta" para guardar productos en tus favoritos.');
+    }
+  };
+
+  const handleOpenReviews = async (productId: string) => {
+    try {
+      const res = await apiClient.get<PublicReviewsResponse>(
+        `/storefront/products/${productId}/reviews`,
+        { headers: { 'x-tenant-slug': config.slug } },
+      );
+      setReviewsModal(res.data);
+    } catch (err) {
+      setError(extractErrorMessage(err, 'No se pudieron cargar las reseñas del producto.'));
+    }
+  };
 
   const fetchFilteredProducts = async (
     nextSearch: string,
@@ -515,13 +627,39 @@ export function StorefrontExperience({
                           )}
                         </span>
                       )}
+                      <button
+                        type="button"
+                        aria-label="Guardar en favoritos"
+                        onClick={() => void handleToggleWishlist(product.id)}
+                        className="absolute top-3 right-3 size-8 rounded-full bg-white/90 hover:bg-white shadow flex items-center justify-center transition-colors"
+                      >
+                        <Heart
+                          className={`size-4 ${
+                            wishlistIds.has(product.id)
+                              ? 'fill-rose-500 text-rose-500'
+                              : 'text-slate-600'
+                          }`}
+                        />
+                      </button>
                     </div>
 
                     <div className="p-5 space-y-3">
                       <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                          {product.category?.name ?? product.brand ?? 'Catálogo'}
-                        </p>
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                            {product.category?.name ?? product.brand ?? 'Catálogo'}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => void handleOpenReviews(product.id)}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 hover:underline"
+                          >
+                            <Star className="size-3 fill-amber-400 text-amber-500" />
+                            {product.reviewsCount && product.reviewsCount > 0
+                              ? `${product.ratingAvg ?? 5} (${product.reviewsCount})`
+                              : 'Reseñas'}
+                          </button>
+                        </div>
                         <h2 className="font-bold text-base leading-snug mt-0.5">{product.name}</h2>
                         {product.shortDescription && (
                           <p className="text-xs text-slate-500 mt-1 line-clamp-2">
@@ -816,6 +954,57 @@ export function StorefrontExperience({
                 </Link>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Reseñas Verificadas */}
+      {reviewsModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4">
+          <div className="bg-white text-slate-900 rounded-2xl max-w-lg w-full max-h-[80vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <div>
+                <h3 className="font-bold text-base">{reviewsModal.productName}</h3>
+                <p className="text-xs text-slate-500">
+                  {reviewsModal.reviewsCount > 0
+                    ? `Promedio ${reviewsModal.averageRating} ★ · ${reviewsModal.reviewsCount} reseña(s) verificada(s)`
+                    : 'Aún no hay reseñas verificadas para este producto'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReviewsModal(null)}
+                className="p-1.5 rounded-lg hover:bg-slate-100"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            <div className="p-5 overflow-y-auto space-y-3">
+              {reviewsModal.items.length === 0 ? (
+                <p className="text-sm text-slate-500 text-center py-6">
+                  Sé el primero en calificar este producto desde &ldquo;Mi Cuenta&rdquo; al recibir tu pedido.
+                </p>
+              ) : (
+                reviewsModal.items.map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="border border-slate-200 rounded-xl p-3.5 space-y-1 bg-slate-50/70"
+                  >
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-slate-900">{rev.authorName}</span>
+                      <span className="text-amber-500 font-bold">
+                        {'★'.repeat(rev.rating)}
+                        {'☆'.repeat(5 - rev.rating)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600">{rev.comment || 'Compra verificada.'}</p>
+                    <p className="text-[11px] text-emerald-700 font-semibold">
+                      ✓ Compra verificada entregada
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         </div>
       )}

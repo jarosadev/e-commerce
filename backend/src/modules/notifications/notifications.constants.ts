@@ -14,6 +14,7 @@ export const NOTIFICATION_JOBS = {
   ORDER_PAYMENT_VERIFIED: 'send-order-payment-verified',
   ORDER_PAYMENT_REJECTED: 'send-order-payment-rejected',
   ORDER_STATUS_UPDATED: 'send-order-status-updated',
+  ABANDONED_CART_RECOVERY: 'send-abandoned-cart-recovery',
 } as const;
 
 export type NotificationJobName = (typeof NOTIFICATION_JOBS)[keyof typeof NOTIFICATION_JOBS];

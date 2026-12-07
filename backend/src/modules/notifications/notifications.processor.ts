@@ -7,6 +7,7 @@ import type SMTPTransport from 'nodemailer/lib/smtp-transport';
 import { EnvConfig } from '../../config/env.validation';
 import { NOTIFICATIONS_QUEUE, NOTIFICATION_JOBS } from './notifications.constants';
 import {
+  AbandonedCartRecoveryJobData,
   OrderCreatedCustomerJobData,
   OrderCreatedSellerJobData,
   OrderPaymentRejectedJobData,
@@ -161,6 +162,8 @@ export class NotificationsProcessor extends WorkerHost implements OnModuleDestro
         return this.renderOrderPaymentRejected(data as OrderPaymentRejectedJobData);
       case NOTIFICATION_JOBS.ORDER_STATUS_UPDATED:
         return this.renderOrderStatusUpdated(data as OrderStatusUpdatedJobData);
+      case NOTIFICATION_JOBS.ABANDONED_CART_RECOVERY:
+        return this.renderAbandonedCartRecovery(data as AbandonedCartRecoveryJobData);
       default:
         throw new Error(`Tipo de notificación desconocido: ${jobName}`);
     }
@@ -667,6 +670,61 @@ export class NotificationsProcessor extends WorkerHost implements OnModuleDestro
       subject,
       text,
       html: wrapEmailHtml(payload.storeName, `Actualización de pedido: ${label}`, bodyHtml),
+    };
+  }
+
+  private renderAbandonedCartRecovery(payload: AbandonedCartRecoveryJobData): RenderedEmail {
+    const subject = `Tu carrito te espera en ${payload.storeName} (${payload.itemsCount} artículo${payload.itemsCount === 1 ? '' : 's'})`;
+    const safeUrl = sanitizeHttpUrl(payload.recoveryUrl);
+    const items = payload.itemsPreview.slice(0, 6);
+
+    const textLines = [
+      `Hola ${payload.customerName},`,
+      '',
+      `Guardamos los productos que dejaste en tu carrito de ${payload.storeName}:`,
+      ...items.map(
+        (item) =>
+          `- ${item.productName} (${item.variantTitle}) x${item.quantity} — ${item.unitPrice} ${payload.currency}`,
+      ),
+      '',
+      `Total estimado: ${payload.estimatedTotal} ${payload.currency}`,
+      safeUrl ? `Retoma tu compra con un clic aquí: ${safeUrl}` : '',
+    ].filter(Boolean);
+
+    const itemsRowsHtml = items
+      .map(
+        (item) => `
+          <tr>
+            <td style="padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:14px;color:#0f172a;">
+              <strong>${escapeHtml(item.productName)}</strong><br />
+              <span style="font-size:12px;color:#64748b;">${escapeHtml(item.variantTitle)} · Cant: ${escapeHtml(item.quantity)}</span>
+            </td>
+            <td align="right" style="padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:600;color:#0f172a;">
+              ${escapeHtml(item.unitPrice)} ${escapeHtml(payload.currency)}
+            </td>
+          </tr>`,
+      )
+      .join('');
+
+    const ctaHtml = safeUrl
+      ? `<p style="margin:22px 0 0;"><a href="${escapeHtml(safeUrl)}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:8px;">Retomar mi carrito ahora</a></p>`
+      : '';
+
+    const bodyHtml = `
+      <p style="margin:0 0 12px;font-size:15px;">Hola <strong>${escapeHtml(payload.customerName)}</strong>,</p>
+      <p style="margin:0 0 16px;font-size:15px;">Notamos que dejaste productos listos en tu carrito de <strong>${escapeHtml(payload.storeName)}</strong>. Los guardamos para que puedas completar tu pedido cuando gustes.</p>
+      <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin:0 0 16px;">
+        ${itemsRowsHtml}
+      </table>
+      <p style="margin:0;font-size:15px;font-weight:700;color:#0f172a;">Total estimado: ${escapeHtml(payload.estimatedTotal)} ${escapeHtml(payload.currency)}</p>
+      ${ctaHtml}
+    `;
+
+    return {
+      to: payload.to,
+      subject,
+      text: textLines.join('\n'),
+      html: wrapEmailHtml(payload.storeName, 'Tus productos te están esperando', bodyHtml),
     };
   }
 

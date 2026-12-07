@@ -150,6 +150,7 @@ export class StorefrontService {
           images: { orderBy: { sortOrder: 'asc' } },
           variants: { where: { isActive: true }, orderBy: { createdAt: 'asc' } },
           wholesaleTiers: { orderBy: { minQuantity: 'asc' } },
+          reviews: { where: { isPublished: true }, select: { rating: true } },
         },
       }),
       db.product.count({ where }),
@@ -175,10 +176,59 @@ export class StorefrontService {
         images: { orderBy: { sortOrder: 'asc' } },
         variants: { where: { isActive: true }, orderBy: { createdAt: 'asc' } },
         wholesaleTiers: { orderBy: { minQuantity: 'asc' } },
+        reviews: { where: { isPublished: true }, select: { rating: true } },
       },
     });
     if (!product) throw new NotFoundException('Producto no encontrado.');
     return this.serializePublicProduct(product);
+  }
+
+  async listProductReviews(tenantId: string, productId: string) {
+    const db = this.prisma.forTenant(tenantId);
+    const product = await db.product.findFirst({
+      where: { id: productId, isActive: true },
+      select: { id: true, name: true },
+    });
+    if (!product) {
+      throw new NotFoundException('Producto no encontrado.');
+    }
+
+    const reviews = await db.productReview.findMany({
+      where: { productId, isPublished: true },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        customer: { select: { fullName: true } },
+      },
+      take: 100,
+    });
+
+    const distribution: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    let sum = 0;
+    for (const r of reviews) {
+      sum += r.rating;
+      if (distribution[r.rating] !== undefined) {
+        distribution[r.rating]++;
+      }
+    }
+
+    const reviewsCount = reviews.length;
+    const averageRating = reviewsCount > 0 ? Math.round((sum / reviewsCount) * 10) / 10 : null;
+
+    return {
+      productId: product.id,
+      productName: product.name,
+      averageRating,
+      reviewsCount,
+      distribution,
+      items: reviews.map((r) => ({
+        id: r.id,
+        rating: r.rating,
+        comment: r.comment,
+        authorName: r.customer.fullName,
+        verifiedPurchase: true,
+        createdAt: r.createdAt,
+      })),
+    };
   }
 
   private serializePublicProduct<
@@ -196,8 +246,10 @@ export class StorefrontService {
         unitPrice: Prisma.Decimal;
         label: string | null;
       }>;
+      reviews?: Array<{ rating: number }>;
     },
   >(product: T) {
+    const { reviews, ...rest } = product;
     const variants = product.variants.map((v) => ({
       ...v,
       retailPrice: Number(v.retailPrice),
@@ -216,12 +268,21 @@ export class StorefrontService {
     const lowestWholesalePrice =
       wholesaleTiers.length > 0 ? Math.min(...wholesaleTiers.map((t) => t.unitPrice)) : null;
 
+    const reviewsList = reviews ?? [];
+    const reviewsCount = reviewsList.length;
+    const ratingAvg =
+      reviewsCount > 0
+        ? Math.round((reviewsList.reduce((acc, r) => acc + r.rating, 0) / reviewsCount) * 10) / 10
+        : null;
+
     return {
-      ...product,
+      ...rest,
       variants,
       wholesaleTiers,
       lowestRetailPrice,
       lowestWholesalePrice,
+      ratingAvg,
+      reviewsCount,
     };
   }
 }

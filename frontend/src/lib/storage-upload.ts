@@ -1,10 +1,20 @@
 import apiClient from './api-client';
 
-export type UploadScope = 'catalog' | 'branding' | 'receipt';
+export type UploadScope = 'catalog' | 'branding' | 'receipt' | 'csv-import';
 
 export interface UploadedFileResult {
   objectKey: string;
   publicUrl: string | null;
+}
+
+function resolveMimeType(file: File, scope: UploadScope): string {
+  if (file.type) return file.type;
+  if (scope === 'csv-import') {
+    return file.name.toLowerCase().endsWith('.xlsx')
+      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      : 'text/csv';
+  }
+  return 'image/jpeg';
 }
 
 export async function uploadFileViaPresignedUrl(
@@ -21,7 +31,7 @@ export async function uploadFileViaPresignedUrl(
     '/storage/presign-upload',
     {
       scope,
-      contentType: file.type || 'image/jpeg',
+      contentType: resolveMimeType(file, scope),
       sizeBytes: file.size,
       originalFilename: file.name,
     },

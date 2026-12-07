@@ -12,6 +12,7 @@ import {
   RefreshCw,
   ShoppingBag,
   Sliders,
+  TrendingUp,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -33,6 +34,7 @@ const NAV_ITEMS = [
   { href: '/dashboard', label: 'Suscripción', icon: CreditCard },
   { href: '/dashboard/orders', label: 'Pedidos', icon: ShoppingBag },
   { href: '/dashboard/catalog', label: 'Catálogo & B2B', icon: Package },
+  { href: '/dashboard/growth', label: 'Crecimiento Pro', icon: TrendingUp },
   { href: '/dashboard/theme', label: 'Diseño & Marca', icon: Palette },
   { href: '/dashboard/settings', label: 'Pagos, Envíos & Clientes', icon: Sliders },
 ];

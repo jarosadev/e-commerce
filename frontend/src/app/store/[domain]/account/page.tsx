@@ -6,9 +6,11 @@ import {
   ArrowLeft,
   CheckCircle2,
   ExternalLink,
+  Heart,
   MapPin,
   Package,
   Plus,
+  Star,
   Trash2,
   Upload,
   User,
@@ -50,6 +52,26 @@ interface BuyerAddress {
   isDefault: boolean;
 }
 
+interface BuyerWishlistItem {
+  id: string;
+  productId: string;
+  product: {
+    id: string;
+    slug: string;
+    name: string;
+    lowestRetailPrice: number;
+    lowestWholesalePrice: number | null;
+    inStock: boolean;
+  };
+}
+
+interface EligibleReviewItem {
+  orderId: string;
+  orderNumber: string;
+  productId: string;
+  productName: string;
+}
+
 function StoreBuyerAccountContent({
   params,
 }: {
@@ -64,6 +86,10 @@ function StoreBuyerAccountContent({
 
   const [orders, setOrders] = useState<BuyerOrder[]>([]);
   const [addresses, setAddresses] = useState<BuyerAddress[]>([]);
+  const [wishlist, setWishlist] = useState<BuyerWishlistItem[]>([]);
+  const [eligibleReviews, setEligibleReviews] = useState<EligibleReviewItem[]>([]);
+  const [reviewRatings, setReviewRatings] = useState<Record<string, number>>({});
+  const [reviewComments, setReviewComments] = useState<Record<string, string>>({});
 
   // New Address form
   const [addrLabel, setAddrLabel] = useState('Casa');
@@ -80,13 +106,17 @@ function StoreBuyerAccountContent({
   const loadAccountData = useCallback(async () => {
     try {
       const headers = { 'x-tenant-slug': domain };
-      const [ordersRes, addrRes] = await Promise.all([
+      const [ordersRes, addrRes, wishlistRes, eligibleRes] = await Promise.all([
         apiClient.get<BuyerOrder[]>('/orders/my', { headers }),
         apiClient.get<BuyerAddress[]>('/orders/my-addresses', { headers }),
+        apiClient.get<BuyerWishlistItem[]>('/wishlist', { headers }),
+        apiClient.get<EligibleReviewItem[]>('/reviews/eligible', { headers }),
       ]);
       setAuthenticated(true);
       setOrders(ordersRes.data);
       setAddresses(addrRes.data);
+      setWishlist(wishlistRes.data);
+      setEligibleReviews(eligibleRes.data);
       setError(null);
     } catch {
       setAuthenticated(false);
@@ -159,6 +189,45 @@ function StoreBuyerAccountContent({
       await loadAccountData();
     } catch (err) {
       setError(extractErrorMessage(err, 'No se pudo subir el comprobante.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRemoveWishlist = async (productId: string) => {
+    setBusy(true);
+    try {
+      await apiClient.delete(`/wishlist/${productId}`, { headers: { 'x-tenant-slug': domain } });
+      await loadAccountData();
+    } catch (err) {
+      setError(extractErrorMessage(err, 'No se pudo quitar de favoritos.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSubmitReview = async (item: EligibleReviewItem) => {
+    const key = `${item.orderId}:${item.productId}`;
+    const rating = reviewRatings[key] ?? 5;
+    const comment = reviewComments[key] ?? '';
+    setBusy(true);
+    setError(null);
+    setFeedback(null);
+    try {
+      await apiClient.post(
+        '/reviews',
+        {
+          orderId: item.orderId,
+          productId: item.productId,
+          rating,
+          comment: comment.trim() || undefined,
+        },
+        { headers: { 'x-tenant-slug': domain } },
+      );
+      setFeedback(`¡Gracias! Publicaste tu reseña verificada para ${item.productName}.`);
+      await loadAccountData();
+    } catch (err) {
+      setError(extractErrorMessage(err, 'No se pudo publicar la reseña.'));
     } finally {
       setBusy(false);
     }
@@ -447,6 +516,105 @@ function StoreBuyerAccountContent({
                   </div>
                 ))}
               </div>
+
+              {/* Mis Favoritos (Wishlist) */}
+              <h2 className="font-bold text-slate-900 flex items-center gap-2 pt-2">
+                <Heart className="size-4 text-rose-500" /> Mis Favoritos ({wishlist.length})
+              </h2>
+              <div className="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100">
+                {wishlist.length === 0 ? (
+                  <p className="p-4 text-xs text-slate-500">
+                    Guarda productos con el ícono de corazón en la tienda.
+                  </p>
+                ) : (
+                  wishlist.map((w) => (
+                    <div
+                      key={w.id}
+                      className="p-3.5 flex items-center justify-between gap-2 text-xs"
+                    >
+                      <div>
+                        <p className="font-bold text-slate-900">{w.product.name}</p>
+                        <p className="text-slate-500">
+                          {formatMoney(w.product.lowestRetailPrice)}{' '}
+                          {w.product.lowestWholesalePrice
+                            ? `· Mayorista desde ${formatMoney(w.product.lowestWholesalePrice)}`
+                            : ''}
+                        </p>
+                      </div>
+                      <Button
+                        size="icon-xs"
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => void handleRemoveWishlist(w.productId)}
+                      >
+                        <Trash2 className="size-3 text-rose-600" />
+                      </Button>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* Calificar Productos Entregados */}
+              {eligibleReviews.length > 0 && (
+                <>
+                  <h2 className="font-bold text-slate-900 flex items-center gap-2 pt-2">
+                    <Star className="size-4 text-amber-500" /> Calificar Compras Entregadas (
+                    {eligibleReviews.length})
+                  </h2>
+                  <div className="space-y-3">
+                    {eligibleReviews.map((item) => {
+                      const key = `${item.orderId}:${item.productId}`;
+                      const rating = reviewRatings[key] ?? 5;
+                      return (
+                        <div
+                          key={key}
+                          className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs"
+                        >
+                          <div>
+                            <p className="font-bold text-slate-900">{item.productName}</p>
+                            <p className="text-slate-400">Pedido {item.orderNumber}</p>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <button
+                                key={star}
+                                type="button"
+                                onClick={() =>
+                                  setReviewRatings((prev) => ({ ...prev, [key]: star }))
+                                }
+                                className="p-0.5"
+                              >
+                                <Star
+                                  className={`size-4 ${
+                                    star <= rating
+                                      ? 'fill-amber-400 text-amber-500'
+                                      : 'text-slate-300'
+                                  }`}
+                                />
+                              </button>
+                            ))}
+                          </div>
+                          <Input
+                            placeholder="Comenta tu experiencia (opcional)..."
+                            value={reviewComments[key] ?? ''}
+                            onChange={(e) =>
+                              setReviewComments((prev) => ({ ...prev, [key]: e.target.value }))
+                            }
+                          />
+                          <Button
+                            size="xs"
+                            disabled={busy}
+                            onClick={() => void handleSubmitReview(item)}
+                            className="w-full"
+                          >
+                            Publicar reseña verificada
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         )}
