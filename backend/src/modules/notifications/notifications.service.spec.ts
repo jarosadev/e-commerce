@@ -115,6 +115,28 @@ describe('NotificationsService', () => {
       NOTIFICATION_JOBS.SUBSCRIPTION_SUSPENDED,
       expect.objectContaining({ storeName: 'Urban Threads' }),
     );
+
+    await service.sendAbandonedCartRecovery({
+      to: 'buyer@test.local',
+      customerName: 'Sofía',
+      storeName: 'Moda Mayorista',
+      itemsCount: 3,
+      estimatedTotal: '120.00',
+      currency: 'USD',
+      recoveryUrl: 'http://localhost:3000/store/moda-mayorista?recoverCart=tok123',
+      itemsPreview: [
+        {
+          productName: 'Remera',
+          variantTitle: 'Talla M',
+          quantity: 3,
+          unitPrice: '40.00',
+        },
+      ],
+    });
+    expect(mockQueue.add).toHaveBeenLastCalledWith(
+      NOTIFICATION_JOBS.ABANDONED_CART_RECOVERY,
+      expect.objectContaining({ to: 'buyer@test.local', itemsCount: 3 }),
+    );
   });
 
   it('closes the BullMQ queue on onModuleDestroy', async () => {

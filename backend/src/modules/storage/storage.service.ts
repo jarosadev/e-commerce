@@ -150,6 +150,51 @@ export class StorageService implements OnModuleInit {
     };
   }
 
+  async getPrivateObjectBuffer(tenantId: string, objectKey: string): Promise<Buffer> {
+    const cleanKey = objectKey.trim().replace(/^\/+/, '');
+    const requiredPrefix = `tenants/${tenantId}/`;
+
+    if (!cleanKey.startsWith(requiredPrefix) || cleanKey.includes('..')) {
+      throw new ForbiddenException({
+        code: 'STORAGE_CROSS_TENANT_FORBIDDEN',
+        message: 'No tienes autorización para leer un archivo fuera del ámbito de tu tienda.',
+      });
+    }
+
+    const res = await this.s3Client.send(
+      new GetObjectCommand({
+        Bucket: this.privateBucket,
+        Key: cleanKey,
+      }),
+    );
+
+    if (!res.Body) {
+      throw new BadRequestException('El archivo solicitado está vacío o no existe en S3.');
+    }
+
+    const bytes = await res.Body.transformToByteArray();
+    return Buffer.from(bytes);
+  }
+
+  async putPrivateObjectBuffer(
+    tenantId: string,
+    scope: string,
+    buffer: Buffer,
+    contentType: string,
+    ext: string,
+  ): Promise<string> {
+    const objectKey = `tenants/${tenantId}/${scope}/${randomUUID()}.${ext}`;
+    await this.s3Client.send(
+      new PutObjectCommand({
+        Bucket: this.privateBucket,
+        Key: objectKey,
+        Body: buffer,
+        ContentType: contentType,
+      }),
+    );
+    return objectKey;
+  }
+
   private async ensureBucketExists(bucket: string): Promise<void> {
     try {
       await this.s3Client.send(new HeadBucketCommand({ Bucket: bucket }));

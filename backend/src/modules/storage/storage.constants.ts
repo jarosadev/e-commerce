@@ -2,6 +2,7 @@ export enum StorageUploadScope {
   CATALOG = 'catalog',
   BRANDING = 'branding',
   RECEIPT = 'receipt',
+  CSV_IMPORT = 'csv-import',
 }
 
 export interface StorageScopeRule {
@@ -31,6 +32,14 @@ const RECEIPT_MIME_MAP = new Map<string, string>([
   ['application/pdf', 'pdf'],
 ]);
 
+const CSV_IMPORT_MIME_MAP = new Map<string, string>([
+  ['text/csv', 'csv'],
+  ['application/csv', 'csv'],
+  ['text/plain', 'csv'],
+  ['application/vnd.ms-excel', 'csv'],
+  ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'xlsx'],
+]);
+
 export const STORAGE_SCOPE_RULES: Record<StorageUploadScope, StorageScopeRule> = {
   [StorageUploadScope.CATALOG]: {
     isPrivate: false,
@@ -46,6 +55,11 @@ export const STORAGE_SCOPE_RULES: Record<StorageUploadScope, StorageScopeRule> =
     isPrivate: true,
     maxBytes: 8 * 1024 * 1024, // 8 MB
     allowedMimeTypes: RECEIPT_MIME_MAP,
+  },
+  [StorageUploadScope.CSV_IMPORT]: {
+    isPrivate: true,
+    maxBytes: 10 * 1024 * 1024, // 10 MB
+    allowedMimeTypes: CSV_IMPORT_MIME_MAP,
   },
 };
 

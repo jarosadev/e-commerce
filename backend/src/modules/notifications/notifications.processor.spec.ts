@@ -212,6 +212,34 @@ describe('NotificationsProcessor', () => {
         subject: expect.stringContaining('suspendida'),
       }),
     );
+
+    await processor.process({
+      name: NOTIFICATION_JOBS.ABANDONED_CART_RECOVERY,
+      data: {
+        to: 'buyer@test.local',
+        customerName: 'Sofía',
+        storeName: 'Moda Mayorista',
+        itemsCount: 2,
+        estimatedTotal: '89.50',
+        currency: 'USD',
+        recoveryUrl: 'http://localhost:3000/store/moda-mayorista?recoverCart=tok-1',
+        itemsPreview: [
+          {
+            productName: 'Hoodie Oversize',
+            variantTitle: 'L / Negro',
+            quantity: 2,
+            unitPrice: '44.75',
+          },
+        ],
+      },
+    } as Job);
+    expect(sendMailMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        to: 'buyer@test.local',
+        subject: expect.stringContaining('Moda Mayorista'),
+        html: expect.stringContaining('Hoodie Oversize'),
+      }),
+    );
   });
 
   it('throws on unknown job names and closes safely on onModuleDestroy even if worker is uninitialized', async () => {
